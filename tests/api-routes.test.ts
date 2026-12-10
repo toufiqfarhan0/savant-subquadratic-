@@ -39,6 +39,12 @@ describe('Next.js Live-Only API Contracts & Guards (ECC TDD)', () => {
     expect(json.liveOnly).toBe(true);
     expect(json.subqConfigured).toBe(true);
     expect(JSON.stringify(json)).not.toContain('sk-');
+
+    process.env.SUBQ_API_KEY = 'sk-proj-your-subq-api-key-here';
+    const placeholderRes = await getHealth();
+    expect(placeholderRes.status).toBe(200);
+    const placeholderJson = (await placeholderRes.json()) as Record<string, unknown>;
+    expect(placeholderJson.subqConfigured).toBe(false);
   });
 
   it('GET /api/presets lists all 3 benchmark incident repositories cleanly', async () => {

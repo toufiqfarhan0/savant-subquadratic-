@@ -19,7 +19,13 @@ const SNAP_CONCURRENCY = 10;
 
 export function getSubqConfig(): { apiKey: string; baseUrl: string } | null {
   const apiKey = process.env.SUBQ_API_KEY?.trim() ?? '';
-  if (apiKey.length === 0) return null;
+  if (
+    apiKey.length === 0 ||
+    apiKey === 'sk-proj-your-subq-api-key-here' ||
+    apiKey.includes('your-subq-api-key')
+  ) {
+    return null;
+  }
 
   const rawBase = (process.env.SUBQ_BASE_URL?.trim() || DEFAULT_BASE_URL).replace(/\/$/, '');
   try {
