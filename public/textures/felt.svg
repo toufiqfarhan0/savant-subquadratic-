@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360">
+  <filter id="felt-noise" x="0%" y="0%" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="3" seed="7" stitchTiles="stitch" result="nap"/>
+    <feColorMatrix in="nap" type="matrix" values="0.7 0 0 0 0.42  0 0.65 0 0 0.36  0 0 0.58 0 0.30  0 0 0 0.055 0" result="softNap"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.68" numOctaves="1" seed="19" stitchTiles="stitch" result="weave"/>
+    <feColorMatrix in="weave" type="matrix" values="0 0 0 0 0.28  0 0 0 0 0.22  0 0 0 0 0.18  0 0 0 0.035 0" result="feltWeave"/>
+    <feMerge>
+      <feMergeNode in="softNap"/>
+      <feMergeNode in="feltWeave"/>
+    </feMerge>
+  </filter>
+  <rect width="360" height="360" filter="url(#felt-noise)"/>
+</svg>

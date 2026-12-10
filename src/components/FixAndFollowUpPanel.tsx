@@ -12,7 +12,7 @@ interface FixAndFollowUpPanelProps {
   responseId: string;
 }
 
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
 const SUGGESTED_QUESTIONS = [
   'Which other files in this repository could violate the same invariant?',
@@ -25,7 +25,7 @@ function renderFormattedText(text: string) {
   return tokens.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
-        <strong key={idx} className="font-bold text-[var(--color-accent-2)]">
+        <strong key={idx} className="font-semibold text-[var(--color-ink)]">
           {part.slice(2, -2)}
         </strong>
       );
@@ -34,7 +34,7 @@ function renderFormattedText(text: string) {
       return (
         <code
           key={idx}
-          className="border border-[var(--color-rule)] bg-[var(--color-paper)] px-1 py-0.5 font-mono text-xs text-[var(--color-accent)]"
+          className="rounded-[4px] border border-[var(--color-rule)] bg-[var(--color-paper-2)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--color-paid)]"
         >
           {part.slice(1, -1)}
         </code>
@@ -135,60 +135,64 @@ export function FixAndFollowUpPanel({ patch, responseId }: FixAndFollowUpPanelPr
   return (
     <section
       aria-label="Proposed patch and stateful follow-up"
-      className="grid grid-cols-1 divide-y-2 divide-[var(--color-rule)] lg:grid-cols-2 lg:divide-x-2 lg:divide-y-0"
+      className="grid grid-cols-1 divide-y divide-[var(--color-rule)] bg-[var(--color-cotton)] lg:grid-cols-2 lg:divide-x lg:divide-y-0"
     >
       {/* Unified Diff & Regression Test */}
-      <div className="min-w-0 p-4 md:p-6">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg text-[var(--color-ink)]">Proposed patch and test</h2>
+      <div className="min-w-0 p-5 md:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--color-ink)]">
+            Proposed patch and test
+          </h2>
           <button
             type="button"
             onClick={copyPatch}
-            className="arcade-btn-secondary relative inline-flex min-h-[44px] items-center gap-1.5 px-3 text-xs md:min-h-[36px]"
+            className="stock-action stock-action-compact relative whitespace-nowrap text-[13px]"
           >
             <AnimatePresence mode="popLayout" initial={false}>
               {copiedDiff ? (
                 <m.span
                   key="copied-icon"
-                  initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.35 }}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4 }}
                   animate={reduce ? { opacity: 1 } : { opacity: 1, scale: 1 }}
-                  exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.35 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4 }}
                   transition={{ duration: 0.16, ease: EASE_OUT }}
-                  className="inline-flex text-[var(--color-accent-2)]"
+                  className="inline-flex text-[var(--color-paid)]"
                 >
                   <Check size={14} weight="bold" aria-hidden="true" />
                 </m.span>
               ) : (
                 <m.span
                   key="copy-icon"
-                  initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.35 }}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4 }}
                   animate={reduce ? { opacity: 1 } : { opacity: 1, scale: 1 }}
-                  exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.35 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4 }}
                   transition={{ duration: 0.16, ease: EASE_OUT }}
                   className="inline-flex"
                 >
-                  <Copy size={14} weight="bold" aria-hidden="true" />
+                  <Copy size={14} weight="regular" aria-hidden="true" />
                 </m.span>
               )}
             </AnimatePresence>
-            {copiedDiff ? 'Copied' : 'Copy patch'}
+            <span>{copiedDiff ? 'Copied' : 'Copy patch'}</span>
           </button>
         </div>
         <div className="sr-only" role="status" aria-live="polite">
           {copiedDiff ? 'Patch copied to clipboard' : ''}
         </div>
 
-        <p className="mt-2 max-w-[65ch] text-sm text-[var(--color-ink-2)]">
+        <p className="mt-2.5 max-w-[65ch] text-[14px] leading-[1.6] text-[var(--color-ink-2)]">
           Target:{' '}
-          <code className="font-mono text-xs text-[var(--color-accent-2)]">{patch.targetFile}</code>
-          : {patch.explanation}
+          <code className="font-mono text-[13px] font-medium text-[var(--color-paid)]">
+            {patch.targetFile}
+          </code>{' '}
+          ({patch.explanation})
         </p>
 
         <div
           tabIndex={0}
           role="region"
           aria-label="Unified diff patch"
-          className="mt-3 overflow-x-auto border-2 border-[var(--color-rule)] bg-[var(--diff-ctx-bg)] font-mono text-xs leading-[1.6]"
+          className="mt-4 overflow-x-auto rounded-[6px] border border-[var(--color-rule)] bg-[var(--diff-ctx-bg)] font-mono text-[12px] leading-[1.65]"
         >
           {diffLines.map((line, i) => {
             const style = getDiffLineStyle(line);
@@ -200,7 +204,7 @@ export function FixAndFollowUpPanel({ patch, responseId }: FixAndFollowUpPanelPr
               >
                 <span
                   aria-hidden="true"
-                  className="w-9 shrink-0 select-none border-r border-[var(--color-rule)] px-2 py-0.5 text-right tabular-nums text-[var(--diff-lineno-text)]"
+                  className="fig w-10 shrink-0 select-none border-r border-[var(--color-rule)] px-2 py-0.5 text-right text-[var(--diff-lineno-text)]"
                 >
                   {i + 1}
                 </span>
@@ -210,37 +214,39 @@ export function FixAndFollowUpPanel({ patch, responseId }: FixAndFollowUpPanelPr
           })}
         </div>
 
-        <div className="mt-4 text-xs font-bold text-[var(--color-muted)]">
+        <div className="mt-5 text-[13px] font-medium text-[var(--color-muted)]">
           Generated regression test
         </div>
         <pre
           tabIndex={0}
           role="region"
           aria-label="Generated regression test"
-          className="mt-1.5 overflow-auto whitespace-pre-wrap break-words border-2 border-[var(--color-rule)] bg-[var(--color-paper-2)] p-3 font-mono text-xs leading-relaxed text-[var(--color-ink)]"
+          className="mt-2 overflow-auto whitespace-pre-wrap break-words rounded-[6px] border border-[var(--color-rule)] bg-[var(--color-paper)] p-3.5 font-mono text-[12px] leading-relaxed text-[var(--color-print)]"
         >
           {patch.regressionTest}
         </pre>
       </div>
 
       {/* Stateful Responses API Follow-up */}
-      <div className="flex min-w-0 flex-col justify-between p-4 md:p-6">
+      <div className="flex min-w-0 flex-col justify-between p-5 md:p-7">
         <div>
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-lg text-[var(--color-ink)]">Follow-up queries</h2>
-            <span className="border-2 border-[var(--color-accent-2)] bg-[var(--diff-add-bg)] px-2 py-0.5 text-xs font-bold text-[var(--color-accent-2)]">
-              State cached (<code className="font-mono">previous_response_id</code>)
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--color-ink)]">
+              Follow-up queries
+            </h2>
+            <span className="rounded-[4px] border border-[var(--color-rule-2)] bg-[var(--color-paper)] px-2.5 py-1 text-[12px] font-medium text-[var(--color-muted)]">
+              State cached via <code className="font-mono">previous_response_id</code>
             </span>
           </div>
-          <p className="mt-2 text-sm text-[var(--color-ink-2)]">
+          <p className="mt-2.5 text-[14px] text-[var(--color-ink-2)]">
             Resumes{' '}
-            <code className="font-mono text-xs text-[var(--color-accent)]">
+            <code className="font-mono text-[13px] text-[var(--color-paid)]">
               {currentRespId.slice(0, 22)}...
             </code>{' '}
             without re-uploading the repository.
           </p>
 
-          <div className="mt-3 flex flex-col gap-2">
+          <div className="mt-4 flex flex-col gap-2.5">
             {SUGGESTED_QUESTIONS.map((sq) => (
               <button
                 key={sq}
@@ -248,7 +254,7 @@ export function FixAndFollowUpPanel({ patch, responseId }: FixAndFollowUpPanelPr
                 aria-disabled={asking}
                 disabled={asking}
                 onClick={() => sendQuestion(sq)}
-                className="arcade-btn-secondary min-h-[44px] w-full px-3 py-2 text-left text-xs disabled:cursor-not-allowed md:min-h-[38px]"
+                className="stock-action min-h-[44px] w-full justify-start px-4 py-2.5 text-left text-[13px]"
               >
                 {sq}
               </button>
@@ -256,27 +262,27 @@ export function FixAndFollowUpPanel({ patch, responseId }: FixAndFollowUpPanelPr
           </div>
 
           {thread.length > 0 && (
-            <div className="arcade-well mt-4 max-h-64 divide-y-2 divide-[var(--color-rule)] overflow-y-auto overscroll-contain">
+            <div className="mt-4 max-h-64 divide-y divide-[var(--color-rule)] overflow-y-auto overscroll-contain rounded-[6px] border border-[var(--color-rule)] bg-[var(--color-paper)]">
               {thread.map((turn, i) => (
                 <m.div
                   key={`turn-${i}`}
                   initial={reduce ? false : { opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={reduce ? { duration: 0 } : { duration: 0.16, ease: EASE_OUT }}
-                  className="p-3"
+                  transition={reduce ? { duration: 0 } : { duration: 0.18, ease: EASE_OUT }}
+                  className="p-4"
                 >
-                  <div className="mb-1 flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[var(--color-accent)]">
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <span className="text-[13px] font-semibold text-[var(--color-paid)]">
                       Q: {turn.q}
                     </span>
-                    <span className="shrink-0 text-xs font-bold tabular-nums text-[var(--color-accent-2)]">
+                    <span className="fig shrink-0 text-[12px] font-medium text-[var(--color-muted)]">
                       cached{' '}
                       <span className="font-mono">
                         {turn.answer.usage.cachedTokens.toLocaleString()}
                       </span>
                     </span>
                   </div>
-                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-[var(--color-ink)]">
+                  <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-[var(--color-print)]">
                     {renderFormattedText(turn.answer.answer)}
                   </p>
                 </m.div>
@@ -288,7 +294,12 @@ export function FixAndFollowUpPanel({ patch, responseId }: FixAndFollowUpPanelPr
             <div
               id="followup-error"
               role="alert"
-              className="mt-3 border-2 border-[var(--color-crt-r)] bg-[var(--diff-del-bg)] p-2.5 text-xs font-bold text-[var(--diff-del-text)]"
+              className="mt-3 rounded-[6px] border p-3 text-[13px] font-medium"
+              style={{
+                borderColor: 'var(--paid-border)',
+                backgroundColor: 'var(--paid-wash)',
+                color: 'var(--diff-del-text)',
+              }}
             >
               {errorMsg}
             </div>
@@ -301,7 +312,7 @@ export function FixAndFollowUpPanel({ patch, responseId }: FixAndFollowUpPanelPr
             e.preventDefault();
             void sendQuestion(question);
           }}
-          className="mt-4 flex gap-2 border-t-2 border-[var(--color-rule)] pt-4"
+          className="mt-5 flex gap-2.5 border-t border-[var(--color-rule)] pt-5"
         >
           <label htmlFor="followup-question-input" className="sr-only">
             Follow-up question about this causal trace
@@ -315,15 +326,15 @@ export function FixAndFollowUpPanel({ patch, responseId }: FixAndFollowUpPanelPr
             aria-describedby={errorMsg ? 'followup-error' : undefined}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ask about affected files, commits, or rollout steps..."
-            className="min-h-[48px] flex-1 border-2 border-[var(--color-muted)] bg-[var(--color-paper-2)] px-3 text-base text-[var(--color-ink)] placeholder:text-[var(--color-muted)] sm:text-xs"
+            className="coral-input flex-1 text-[14px]"
           />
           <button
             type="submit"
             disabled={asking || question.trim().length === 0}
-            className="arcade-btn inline-flex min-h-[48px] items-center gap-1.5 whitespace-nowrap px-4 text-xs disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn btn-ink btn-compact min-h-[48px] px-5 text-[14px]"
           >
-            <PaperPlaneRight size={14} weight="fill" aria-hidden="true" />
-            {asking ? 'Sending…' : 'Ask'}
+            <PaperPlaneRight size={15} weight="fill" aria-hidden="true" />
+            <span>{asking ? 'Sending…' : 'Ask'}</span>
           </button>
         </form>
       </div>

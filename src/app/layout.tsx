@@ -1,15 +1,12 @@
 import type { Metadata } from 'next';
-import '@fontsource/bungee/400.css';
-import '@fontsource/chivo/400.css';
-import '@fontsource/chivo/700.css';
-import '@fontsource/chivo/900.css';
-import '@fontsource/silkscreen/700.css';
+import { GeistSans } from 'geist/font/sans';
+import { GeistMono } from 'geist/font/mono';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'CHRONOTRACE // SubQ Savant 4M Arcade Forensics',
+  title: 'ChronoTrace — SubQ Savant 4M Causal Codebase Forensics',
   description:
-    'Trace multi-commit regressions across your full codebase in one 4M-token SubQ Savant call.',
+    'Pack your entire repository, commit diffs, and crash trace into a single SubQ Savant 4M call to uncover multi-commit root causes and generate targeted fixes.',
 };
 
 export default function RootLayout({
@@ -18,7 +15,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+      <head>
+        <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="anonymous" />
+        <link
+          href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body className="min-h-screen antialiased">{children}</body>
     </html>
   );

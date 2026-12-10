@@ -12,7 +12,7 @@ interface CausalTimelineSvgProps {
   rootCauseSummary: string;
 }
 
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
 export function CausalTimelineSvg({
   chain,
@@ -69,92 +69,101 @@ export function CausalTimelineSvg({
 
   return (
     <section
+      id="workbench-timeline"
       aria-labelledby="causal-chain-heading"
-      className="border-b-2 border-[var(--color-rule)]"
+      className="border-b border-[var(--color-rule)]"
     >
-      {/* Band Header + Broken Invariant Banner */}
-      <div className="border-b-2 border-[var(--color-rule)] px-4 py-5 md:px-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="causal-chain-heading" className="text-xl text-[var(--color-ink)]">
+      {/* Header + Invariant Summary */}
+      <div className="border-b border-[var(--color-rule)] bg-[var(--color-cotton)] px-5 py-6 md:px-7">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2
+            id="causal-chain-heading"
+            className="text-[24px] font-semibold tracking-[-0.025em] text-[var(--color-ink)]"
+          >
             Causal commit chain
           </h2>
-          <span className="border-2 border-[var(--color-crt-r)] bg-[var(--diff-del-bg)] px-2 py-0.5 text-xs font-bold text-[var(--diff-del-text)]">
-            Broken invariant
-          </span>
+          <span className="coral-stamp">Broken invariant</span>
         </div>
-        <p className="mt-2 max-w-[68ch] text-sm text-[var(--color-ink-2)]">
+        <p className="mt-2.5 max-w-[65ch] text-[15px] leading-[1.6] text-[var(--color-ink-2)]">
           {rootCauseSummary}
         </p>
-        <div className="mt-3 border-2 border-[var(--color-crt-r)] bg-[var(--diff-del-bg)] px-3.5 py-2.5 font-mono text-xs text-[var(--diff-del-text)]">
+        <div
+          className="mt-3.5 rounded-[6px] border px-4 py-3 font-mono text-[13px]"
+          style={{
+            borderColor: 'var(--paid-border)',
+            backgroundColor: 'var(--paid-wash)',
+            color: 'var(--diff-del-text)',
+          }}
+        >
           {invariantBroken}
         </div>
       </div>
 
-      {/* Desktop CRT Screen Causal Graph (>= 640px) */}
-      <div className="crt hidden border-b-2 border-[var(--color-rule)] bg-[var(--color-paper)] px-6 py-5 sm:block">
+      {/* Desktop Stationery Diagram (>= 640px) */}
+      <div className="hidden border-b border-[var(--color-rule)] bg-[var(--color-paper)] px-6 py-6 sm:block">
         <svg
           viewBox={`0 0 ${svgWidth} 198`}
           className="h-auto w-full"
           aria-label="Interactive timeline of causal commits"
         >
-          {/* Top-K RAG narrow spotlight around Trigger commit only */}
+          {/* Narrow Top-K RAG window callout on the trigger commit only */}
           <rect
-            x={lastX - 78}
+            x={lastX - 80}
             y="72"
-            width="156"
+            width="160"
             height="108"
-            rx="4"
-            fill="var(--diff-del-bg)"
-            stroke="var(--color-crt-r)"
-            strokeWidth="1.8"
+            rx="8"
+            fill="var(--paid-wash)"
+            stroke="var(--paid-border)"
+            strokeWidth="1.5"
             strokeDasharray="5 4"
           />
           <text
             x={lastX}
-            y="60"
+            y="58"
             textAnchor="middle"
-            fill="var(--color-crt-r)"
+            fill="var(--color-paid)"
             fontSize="12"
-            fontWeight="700"
+            fontWeight="500"
           >
             Top-K RAG window only
           </text>
 
-          {/* Horizontal baseline */}
+          {/* Horizontal baseline rule */}
           <line
             x1="44"
             y1="114"
             x2={svgWidth - 44}
             y2="114"
-            stroke="var(--color-rule)"
-            strokeWidth="2"
+            stroke="var(--color-rule-2)"
+            strokeWidth="1.5"
           />
 
-          {/* Savant unified Ember & Acid Bezier links */}
+          {/* Savant unified ink Bezier links */}
           {chain.map((node, idx) => {
             if (idx === chain.length - 1) return null;
             const x1 = nodeXs[idx]!;
             const x2 = nodeXs[idx + 1]!;
             const midX = (x1 + x2) / 2;
-            const strokeColor = idx % 2 === 0 ? 'var(--color-accent)' : 'var(--color-accent-2)';
+            const strokeColor = idx === chain.length - 2 ? 'var(--color-paid)' : 'var(--color-ink-2)';
             return (
               <m.path
                 key={`arc-${node.sha}`}
                 d={`M ${x1} 114 Q ${midX} 28 ${x2} 114`}
                 fill="none"
                 stroke={strokeColor}
-                strokeWidth="2.6"
-                strokeLinecap="square"
+                strokeWidth="2.2"
+                strokeLinecap="round"
                 initial={reduce ? false : { pathLength: 0, opacity: 0.35 }}
                 animate={{ pathLength: 1, opacity: 1 }}
                 transition={
-                  reduce ? { duration: 0 } : { duration: 0.35, delay: idx * 0.08, ease: EASE_OUT }
+                  reduce ? { duration: 0 } : { duration: 0.4, delay: idx * 0.08, ease: EASE_OUT }
                 }
               />
             );
           })}
 
-          {/* Single persistent Acid selection box */}
+          {/* Sliding active Coral outline frame */}
           {chain.length > 0 && (
             <m.rect
               initial={false}
@@ -162,24 +171,20 @@ export function CausalTimelineSvg({
               y={92}
               width={44}
               height={44}
-              rx={4}
-              transition={reduce ? { duration: 0 } : { duration: 0.2, ease: EASE_OUT }}
+              rx={8}
+              transition={reduce ? { duration: 0 } : { duration: 0.22, ease: EASE_OUT }}
               fill="none"
-              stroke="var(--color-accent-2)"
+              stroke="var(--color-paid)"
               strokeWidth="2"
             />
           )}
 
-          {/* Interactive commit nodes */}
+          {/* Interactive Commit Markers */}
           {chain.map((node, idx) => {
             const x = nodeXs[idx]!;
             const isSelected = selectedNode?.step === node.step;
             const fillColor =
-              node.roleInChain === 'origin'
-                ? 'var(--color-ink-2)'
-                : node.roleInChain === 'amplifier'
-                  ? 'var(--color-accent)'
-                  : 'var(--color-accent-2)';
+              node.roleInChain === 'trigger' ? 'var(--color-paid)' : 'var(--color-board)';
 
             return (
               <g
@@ -208,7 +213,7 @@ export function CausalTimelineSvg({
                   y="89"
                   width="50"
                   height="50"
-                  rx="4"
+                  rx="8"
                   fill="none"
                   stroke="var(--color-focus)"
                   strokeWidth="2"
@@ -219,30 +224,30 @@ export function CausalTimelineSvg({
                   y="100"
                   width="28"
                   height="28"
-                  rx="2"
+                  rx="6"
                   fill={fillColor}
-                  stroke="var(--color-paper)"
+                  stroke="var(--color-cotton)"
                   strokeWidth="2"
                 />
                 <text
                   x={x}
                   y="119"
                   textAnchor="middle"
-                  fill="var(--color-accent-ink)"
+                  fill="var(--color-board-type)"
                   fontSize="13"
-                  fontWeight="700"
-                  fontFamily="var(--font-mono), monospace"
+                  fontWeight="600"
+                  fontFamily="var(--font-outlier), monospace"
                 >
                   {node.step}
                 </text>
                 <text
                   x={x}
-                  y="151"
+                  y="152"
                   textAnchor="middle"
-                  fill="var(--color-ink)"
+                  fill="var(--color-print)"
                   fontSize="12.5"
                   fontWeight="600"
-                  fontFamily="var(--font-mono), monospace"
+                  fontFamily="var(--font-outlier), monospace"
                 >
                   {node.sha}
                 </text>
@@ -252,7 +257,7 @@ export function CausalTimelineSvg({
                   textAnchor="middle"
                   fill="var(--color-muted)"
                   fontSize="12"
-                  fontWeight="700"
+                  fontWeight="500"
                 >
                   {node.roleInChain} ({Math.round(node.snapSuspicion * 100)}%)
                 </text>
@@ -262,8 +267,8 @@ export function CausalTimelineSvg({
         </svg>
       </div>
 
-      {/* Mobile Vertical Causal Step Menu (< 640px) */}
-      <div className="divide-y divide-[var(--color-rule)] border-b-2 border-[var(--color-rule)] sm:hidden">
+      {/* Mobile Vertical Step List (< 640px) */}
+      <div className="divide-y divide-[var(--color-rule)] border-b border-[var(--color-rule)] sm:hidden">
         {chain.map((node, idx) => {
           const isSelected = selectedNode?.step === node.step;
           return (
@@ -277,24 +282,30 @@ export function CausalTimelineSvg({
               data-active={isSelected ? 'true' : 'false'}
               onClick={() => setSelectedStep(node.step)}
               onKeyDown={(e) => handleStepKeyDown(idx, e, mobileBtnRefs.current)}
-              className="arcade-cursor-row flex min-h-[48px] w-full items-center justify-between gap-3 px-4 py-3 text-left"
+              className={`flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition-colors ${
+                isSelected ? 'bg-[var(--color-cotton)]' : 'bg-[var(--color-paper)]'
+              }`}
             >
               <div className="flex items-center gap-3">
                 <span
-                  className="flex h-6 w-6 shrink-0 items-center justify-center font-mono text-xs font-bold"
+                  className="fig flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] text-[12px] font-semibold"
                   style={{
-                    backgroundColor: isSelected ? 'var(--color-paper)' : 'var(--color-accent-2)',
-                    color: isSelected ? 'var(--color-ink)' : 'var(--color-accent-ink)',
+                    backgroundColor: isSelected ? 'var(--color-paid)' : 'var(--color-board)',
+                    color: 'var(--color-board-type)',
                   }}
                 >
                   {node.step}
                 </span>
                 <div>
-                  <div className="font-mono text-xs font-bold">{node.sha}</div>
-                  <div className="text-xs font-bold">{node.roleInChain}</div>
+                  <div className="font-mono text-[13px] font-medium text-[var(--color-ink)]">
+                    {node.sha}
+                  </div>
+                  <div className="text-[12px] font-medium text-[var(--color-muted)]">
+                    {node.roleInChain}
+                  </div>
                 </div>
               </div>
-              <span className="font-mono text-xs font-bold tabular-nums">
+              <span className="fig text-[13px] font-medium text-[var(--color-ink-2)]">
                 {Math.round(node.snapSuspicion * 100)}%
               </span>
             </button>
@@ -302,9 +313,9 @@ export function CausalTimelineSvg({
         })}
       </div>
 
-      {/* Inspector Well + Snap Radar Split */}
-      <div className="grid grid-cols-1 divide-y-2 divide-[var(--color-rule)] lg:grid-cols-12 lg:divide-x-2 lg:divide-y-0">
-        <div className="min-w-0 p-4 md:p-6 lg:col-span-7">
+      {/* Step Detail Slip + Snap Suspicion Split */}
+      <div className="grid grid-cols-1 divide-y divide-[var(--color-rule)] bg-[var(--color-cotton)] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+        <div className="min-w-0 p-5 md:p-7 lg:col-span-7">
           <AnimatePresence mode="wait" initial={false}>
             {selectedNode && (
               <m.div
@@ -312,12 +323,12 @@ export function CausalTimelineSvg({
                 initial={reduce ? false : { opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduce ? undefined : { opacity: 0, y: -4 }}
-                transition={reduce ? { duration: 0 } : { duration: 0.16, ease: EASE_OUT }}
+                transition={reduce ? { duration: 0 } : { duration: 0.18, ease: EASE_OUT }}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
-                  <span className="text-[var(--color-accent)]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] font-medium">
+                  <span className="text-[var(--color-paid)]">
                     Step {selectedNode.step}:{' '}
-                    <code className="font-mono text-[var(--color-accent-2)]">
+                    <code className="font-mono text-[var(--color-print)]">
                       {selectedNode.sha}
                     </code>{' '}
                     ({selectedNode.roleInChain})
@@ -327,15 +338,24 @@ export function CausalTimelineSvg({
                     {selectedNode.author}
                   </span>
                 </div>
-                <h3 className="mt-2 text-base text-[var(--color-ink)]">{selectedNode.title}</h3>
-                <div className="mt-1 font-mono text-xs text-[var(--color-accent-2)]">
+                <h3 className="mt-2.5 text-[18px] font-semibold text-[var(--color-ink)]">
+                  {selectedNode.title}
+                </h3>
+                <div className="mt-1 font-mono text-[13px] text-[var(--color-muted)]">
                   {selectedNode.file}
                 </div>
-                <p className="mt-2 max-w-[65ch] text-sm text-[var(--color-ink-2)]">
+                <p className="mt-2.5 max-w-[65ch] text-[14px] leading-[1.6] text-[var(--color-ink-2)]">
                   {selectedNode.mechanism}
                 </p>
-                <div className="mt-3 border-2 border-[var(--color-crt-r)] bg-[var(--diff-del-bg)] p-3 text-sm text-[var(--color-ink)]">
-                  <span className="font-bold text-[var(--color-crt-r)]">Missed by RAG:</span>{' '}
+                <div
+                  className="mt-4 rounded-[6px] border p-3.5 text-[14px] leading-[1.55]"
+                  style={{
+                    borderColor: 'var(--paid-border)',
+                    backgroundColor: 'var(--paid-wash)',
+                    color: 'var(--color-print)',
+                  }}
+                >
+                  <span className="font-semibold text-[var(--color-paid)]">Missed by RAG:</span>{' '}
                   {selectedNode.whyRagMissed}
                 </div>
               </m.div>
@@ -343,35 +363,34 @@ export function CausalTimelineSvg({
           </AnimatePresence>
         </div>
 
-        <div className="min-w-0 bg-[var(--color-paper-2)] p-4 md:p-6 lg:col-span-5">
-          <h3 className="text-sm font-bold text-[var(--color-ink)]">
-            Snap suspicion (<code className="font-mono text-xs">/v1/systemone</code>)
+        <div className="min-w-0 bg-[var(--color-paper)] p-5 md:p-7 lg:col-span-5">
+          <h3 className="text-[15px] font-semibold text-[var(--color-ink)]">
+            Snap suspicion (<code className="font-mono text-[13px]">/v1/systemone</code>)
           </h3>
-          <div className="mt-3 space-y-3">
+          <div className="mt-4 space-y-3.5">
             {snapScores.slice(0, 5).map((item, idx) => {
               const pct = Math.round(item.suspicion * 100);
-              const isHigh = pct >= 70;
-              const barColor =
-                idx === 0
-                  ? 'var(--color-accent-2)'
-                  : isHigh
-                    ? 'var(--color-accent)'
-                    : 'var(--color-muted)';
+              const isLead = idx === 0;
               return (
                 <div key={item.sha}>
-                  <div className="mb-1 flex items-center justify-between font-mono text-xs tabular-nums">
-                    <span className="font-semibold text-[var(--color-ink)]">{item.sha}</span>
-                    <span style={{ color: barColor }} className="font-bold">
+                  <div className="mb-1.5 flex items-center justify-between font-mono text-[12px]">
+                    <span className="font-medium text-[var(--color-ink)]">{item.sha}</span>
+                    <span
+                      className="fig font-semibold"
+                      style={{ color: isLead ? 'var(--color-paid)' : 'var(--color-ink-2)' }}
+                    >
                       {pct}%
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden border border-[var(--color-rule)] bg-[var(--color-paper)]">
+                  <div className="groove h-2.5 w-full overflow-hidden rounded-full p-[1px]">
                     <m.div
                       initial={reduce ? false : { scaleX: 0 }}
                       animate={{ scaleX: Math.max(0.04, pct / 100) }}
-                      transition={reduce ? { duration: 0 } : { duration: 0.3, ease: EASE_OUT }}
-                      className="h-full w-full origin-left"
-                      style={{ backgroundColor: barColor }}
+                      transition={reduce ? { duration: 0 } : { duration: 0.35, ease: EASE_OUT }}
+                      className="h-full w-full origin-left rounded-full"
+                      style={{
+                        backgroundColor: isLead ? 'var(--color-paid)' : 'var(--color-board)',
+                      }}
                     />
                   </div>
                 </div>

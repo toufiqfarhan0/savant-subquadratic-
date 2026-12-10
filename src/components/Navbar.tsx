@@ -22,7 +22,7 @@ export const Navbar = memo(function Navbar({
   const modeRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const options = [
     { key: 'live', label: 'Live API', shortLabel: 'Live', value: false },
-    { key: 'replay', label: 'Cached mode', shortLabel: 'Replay', value: true },
+    { key: 'replay', label: 'Cached mode', shortLabel: 'Cached', value: true },
   ] as const;
 
   function handleModeKeyDown(idx: number, e: React.KeyboardEvent<HTMLButtonElement>) {
@@ -41,71 +41,76 @@ export const Navbar = memo(function Navbar({
 
   return (
     <header
-      className="sticky top-0 z-40 border-b-2 border-[var(--color-rule)]"
-      style={{ backgroundColor: 'var(--color-shade)' }}
+      className="sticky top-0 border-b border-[var(--color-rule)] backdrop-blur-sm"
+      style={{
+        zIndex: 'var(--z-sticky-nav)',
+        backgroundColor: 'color-mix(in oklab, var(--color-paper) 92%, transparent)',
+      }}
     >
-      <div className="mx-auto flex min-h-[58px] max-w-[1440px] items-center justify-between gap-3 px-4 md:px-6">
-        <div className="flex min-w-0 items-center gap-3">
+      <div className="mx-auto flex min-h-[64px] max-w-[1440px] items-center justify-between gap-4 px-4 md:px-10">
+        <div className="flex min-w-0 items-center gap-6">
           <a
-            href="#main-content"
-            className="flex min-h-[44px] min-w-0 items-center gap-2 text-[var(--color-ink)]"
+            href="#top"
+            className="flex min-h-[44px] min-w-0 items-center gap-2.5 text-[var(--color-ink)] no-underline"
           >
-            <svg width="20" height="20" viewBox="0 0 32 32" fill="none" className="shrink-0" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none" className="shrink-0" aria-hidden="true">
               <rect
-                x="1"
-                y="1"
-                width="30"
-                height="30"
-                rx="4"
-                fill="var(--color-paper-2)"
-                stroke="var(--color-accent-2)"
-                strokeWidth="2"
+                x="2"
+                y="2"
+                width="28"
+                height="28"
+                rx="6"
+                fill="var(--color-cotton)"
+                stroke="var(--color-rule-2)"
+                strokeWidth="1.5"
               />
               <path
-                d="M6 21 C11 10, 20 21, 26 10"
-                stroke="var(--color-accent)"
-                strokeWidth="2.5"
-                strokeLinecap="square"
+                d="M7 21 C12 10, 19 20, 25 10"
+                stroke="var(--color-ink)"
+                strokeWidth="2"
+                strokeLinecap="round"
               />
-              <rect x="5" y="19" width="4" height="4" fill="var(--color-ink-2)" />
-              <rect x="14" y="14" width="5" height="5" fill="var(--color-accent)" />
-              <rect x="24" y="8" width="4" height="4" fill="var(--color-accent-2)" />
+              <circle cx="7" cy="21" r="2.2" fill="var(--color-ink)" />
+              <circle cx="16" cy="15.5" r="2.2" fill="var(--color-muted)" />
+              <circle cx="25" cy="10" r="2.6" fill="var(--color-paid)" />
             </svg>
-            <span className="arcade-wordmark whitespace-nowrap text-[13px] tracking-normal text-[var(--color-ink)] sm:text-lg">
-              CHRONOTRACE
+            <span className="whitespace-nowrap text-[17px] font-semibold tracking-[-0.03em] text-[var(--color-ink)]">
+              ChronoTrace
             </span>
           </a>
 
-          <span
-            className="hidden h-5 w-[2px] bg-[var(--color-rule)] sm:inline-block"
-            aria-hidden="true"
-          />
-
-          <span className="hidden whitespace-nowrap text-xs font-bold text-[var(--color-accent-2)] sm:inline">
-            SubQ Savant 4M
-          </span>
+          <nav aria-label="Primary navigation" className="hidden items-center gap-6 lg:flex">
+            <a
+              href="#workbench"
+              className="inline-flex min-h-[44px] items-center text-[15px] font-medium text-[var(--color-ink-2)] underline decoration-transparent underline-offset-4 transition-colors hover:text-[var(--color-ink)] hover:decoration-[var(--color-accent-2)]"
+            >
+              Workbench
+            </a>
+            <a
+              href="#rag-comparison-heading"
+              className="inline-flex min-h-[44px] items-center text-[15px] font-medium text-[var(--color-ink-2)] underline decoration-transparent underline-offset-4 transition-colors hover:text-[var(--color-ink)] hover:decoration-[var(--color-accent-2)]"
+            >
+              Savant vs. RAG
+            </a>
+            <a
+              href="#architecture"
+              className="inline-flex min-h-[44px] items-center text-[15px] font-medium text-[var(--color-ink-2)] underline decoration-transparent underline-offset-4 transition-colors hover:text-[var(--color-ink)] hover:decoration-[var(--color-accent-2)]"
+            >
+              Pipeline
+            </a>
+          </nav>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2.5">
           <span
-            className="hidden items-center gap-2 px-2 text-xs font-bold md:inline-flex"
-            style={{
-              color: subqOnline ? 'var(--color-accent-2)' : 'var(--color-accent)',
-            }}
-            title={subqOnline ? 'SUBQ_API_KEY active on server' : 'Using cached incident replays'}
+            className="hidden items-center gap-1.5 text-[13px] font-medium text-[var(--color-muted)] xl:inline-flex"
+            title={subqOnline ? 'SUBQ_API_KEY configured on server' : 'Using cached incident replays'}
           >
-            <span
-              className="h-2.5 w-2.5"
-              style={{
-                backgroundColor: subqOnline ? 'var(--color-accent-2)' : 'var(--color-accent)',
-              }}
-              aria-hidden="true"
-            />
-            <span className="whitespace-nowrap">{subqOnline ? 'P1 Live' : 'Replay'}</span>
+            {subqOnline ? 'Savant 4M ready' : 'Replay ready'}
           </span>
 
           <div
-            className="relative flex items-center rounded-[4px] border-2 border-[var(--color-rule)] bg-[var(--color-paper)] p-[2px]"
+            className="groove relative flex items-center p-[3px]"
             role="radiogroup"
             aria-label="Execution mode"
           >
@@ -120,23 +125,18 @@ export const Navbar = memo(function Navbar({
                   type="button"
                   role="radio"
                   aria-checked={active}
-                  tabIndex={active ? 0 : -1}
                   onClick={() => onToggleDemoOnly(opt.value)}
                   onKeyDown={(e) => handleModeKeyDown(idx, e)}
-                  className="relative z-10 min-h-[44px] whitespace-nowrap rounded-[2px] px-2.5 text-xs font-bold sm:px-3 md:min-h-[34px]"
-                  style={{
-                    color: active ? 'var(--color-accent-ink)' : 'var(--color-ink-2)',
-                  }}
+                  className={`relative z-10 min-h-[44px] cursor-pointer whitespace-nowrap px-3 text-[13px] font-medium transition-colors sm:px-3.5 ${
+                    active ? 'text-[var(--color-ink)]' : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'
+                  }`}
                 >
                   {active && (
                     <m.span
-                      layoutId="arcade-nav-mode"
-                      transition={{ duration: 0.08 }}
-                      className="absolute inset-0 -z-10 rounded-[2px]"
-                      style={{
-                        backgroundColor:
-                          opt.value === false ? 'var(--color-accent-2)' : 'var(--color-accent)',
-                      }}
+                      layoutId="coral-mode-pill"
+                      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                      className="stock absolute inset-0 -z-10 rounded-[7px]"
+                      aria-hidden="true"
                     />
                   )}
                   <span className="sm:hidden">{opt.shortLabel}</span>
@@ -146,17 +146,16 @@ export const Navbar = memo(function Navbar({
             })}
           </div>
 
-          {hasTraceResult && (
-            <button
-              type="button"
-              onClick={onExportMarkdown}
-              aria-label="Export report as Markdown"
-              className="arcade-btn-secondary inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 whitespace-nowrap px-3 text-xs md:min-h-[38px] md:min-w-0"
-            >
-              <DownloadSimple size={15} weight="bold" aria-hidden="true" />
-              <span className="hidden sm:inline">Export</span>
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={onExportMarkdown}
+            disabled={!hasTraceResult}
+            aria-label="Export postmortem as Markdown"
+            className="stock-action stock-action-compact text-[13px]"
+          >
+            <DownloadSimple size={16} weight="regular" aria-hidden="true" />
+            <span className="hidden sm:inline">Export</span>
+          </button>
         </div>
       </div>
     </header>

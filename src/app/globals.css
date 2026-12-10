@@ -1,81 +1,144 @@
-/* Hallmark: shape=app screen, genre=playful, theme=arcade (by request), arcade=ember/grille, posture=full-palette */
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Coral (by request)
+ * nav: sticky stationery bar · signature: cotton dossier on felt desk and causal chain ledger · states: live, cached, loading, error
+ * axes: light/grotesk-sans/warm · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R4 V5 · weakest: R, confined coral strictly to settled verdicts, focus outlines, and hover underlines */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --color-paper: oklch(14% 0.04 312);
-  --color-paper-2: oklch(18.5% 0.042 312);
-  --color-paper-3: oklch(23% 0.045 312);
-  --color-ink: oklch(95% 0.014 315);
-  --color-ink-2: oklch(87% 0.018 315);
-  --color-muted: oklch(71% 0.024 315);
-  --color-rule: oklch(34% 0.05 312);
-  --color-accent: oklch(66% 0.215 40);
-  --color-accent-2: oklch(88% 0.195 115);
-  --color-accent-ink: oklch(14% 0.04 312);
-  --color-focus: oklch(88% 0.195 115);
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
 
-  --color-crt-r: oklch(63% 0.24 25);
-  --color-crt-g: oklch(80% 0.25 140);
-  --color-crt-b: oklch(60% 0.24 265);
-  --color-crt-c: oklch(78% 0.14 200);
-  --color-shade: oklch(8% 0.02 315);
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.2rem;
+  --text-xl: 1.44rem;
+  --text-2xl: 1.728rem;
+  --text-3xl: 2.074rem;
+  --text-display-s: 1.75rem;
+  --text-display: 3.1rem;
+  --text-section: 1.728rem;
+  --text-title: 1.0625rem;
+  --text-lead: 1.0625rem;
 
-  /* Semantic Diff & Notice Wells tuned to Arcade Aubergine */
-  --diff-ctx-bg: oklch(16.5% 0.04 312);
-  --diff-ctx-text: var(--color-ink-2);
+  --color-paper: oklch(97% 0.006 55);
+  --color-paper-2: oklch(94.5% 0.007 55);
+  --color-paper-3: oklch(91.5% 0.009 55);
+  --color-ink: oklch(21% 0.012 38);
+  --color-ink-2: oklch(29% 0.013 40);
+  --color-muted: oklch(47% 0.013 45);
+  --color-rule: oklch(87% 0.009 55);
+  --color-rule-2: oklch(81% 0.011 55);
+  --color-accent: oklch(74% 0.125 30);
+  --color-accent-ink: oklch(21% 0.012 38);
+  --color-accent-2: oklch(54% 0.165 29);
+  --color-focus: oklch(54% 0.17 30);
+  --color-cotton: oklch(98.8% 0.0045 80);
+  --color-desk: oklch(94.3% 0.008 64);
+  --color-print: oklch(23% 0.012 38);
+  --color-board: oklch(22% 0.011 40);
+  --color-board-type: oklch(96.5% 0.006 70);
+  --color-paid: oklch(55.5% 0.15 33);
+  --color-error: oklch(52% 0.19 27);
+  --color-success: oklch(50% 0.12 150);
+
+  --tex-cotton: url('/textures/cotton.svg');
+  --tex-desk: url('/textures/felt.svg');
+  --shade: 32% 0.03 50;
+  --lit: 100% 0.005 80;
+  --deep: 7% 0.01 40;
+
+  /* Light-mode paper diff wells tuned to Coral stock */
+  --diff-ctx-bg: oklch(97.5% 0.005 60);
+  --diff-ctx-text: var(--color-print);
   --diff-lineno-text: var(--color-muted);
-  --diff-add-bg: oklch(22% 0.065 135);
-  --diff-add-text: var(--color-accent-2);
-  --diff-del-bg: oklch(21% 0.075 25);
-  --diff-del-text: oklch(78% 0.19 25);
-  --diff-hunk-bg: oklch(21% 0.05 200);
-  --diff-hunk-text: var(--color-crt-c);
+  --diff-add-bg: oklch(94.8% 0.035 150);
+  --diff-add-text: oklch(34% 0.11 150);
+  --diff-del-bg: oklch(94.5% 0.038 30);
+  --diff-del-text: oklch(44% 0.15 28);
+  --diff-hunk-bg: oklch(94% 0.012 58);
+  --diff-hunk-text: var(--color-muted);
+  --paid-wash: oklch(95.5% 0.025 33);
+  --paid-border: oklch(78% 0.09 32);
 
-  --font-display: 'Bungee', sans-serif;
-  --font-body: 'Chivo', ui-sans-serif, sans-serif;
-  --font-outlier: 'Silkscreen', monospace;
-  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-display: 'General Sans', var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-display);
+  --font-outlier: var(--font-geist-mono), 'Geist Mono', ui-monospace, monospace;
+  --font-mono: var(--font-outlier);
 
-  --radius-card: 4px;
-  --radius-pill: 0px;
+  --radius-card: 8px;
+  --radius-input: 6px;
+  --radius-pill: 999px;
+  --radius-stock: 8px;
   --rule-hair: 1px;
-  --rule-bar: 2px;
-  --shadow-card: 6px 6px 0 var(--color-accent-2);
+
+  --shadow-card: 0 1px 2px oklch(20% 0.01 35 / 0.05);
+  --edge-stock:
+    inset 0 1px 0 oklch(var(--lit) / 0.9),
+    inset 0 -1px 0 oklch(var(--shade) / 0.07),
+    0 0 0 0.5px oklch(var(--shade) / 0.22),
+    0 1px 0 oklch(var(--shade) / 0.12);
+  --cast-stock: 6px 5px 10px -6px oklch(var(--shade) / 0.3);
+  --cast-stock-lift: 12px 10px 18px -8px oklch(var(--shade) / 0.3);
+  --cast-board: 10px 10px 22px -6px oklch(var(--deep) / 0.45);
+  --press-groove:
+    inset 1px 1.5px 2px oklch(var(--shade) / 0.16),
+    inset -1px -1px 0 oklch(var(--lit) / 0.9),
+    0 0 0 0.5px oklch(var(--shade) / 0.2);
+
+  --tracking-display: -0.03em;
+  --display-weight: 600;
   --dur-micro: 120ms;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
 }
 
 html {
   overflow-x: clip;
+  scrollbar-color: var(--color-muted) var(--color-paper);
   scroll-behavior: smooth;
-  scroll-padding-block-start: 72px;
+  scroll-padding-block-start: var(--space-3xl);
   background-color: var(--color-paper);
   color: var(--color-ink);
-  caret-color: var(--color-accent-2);
+  caret-color: var(--color-paid);
 }
 
 body {
   overflow-x: clip;
+  margin: 0;
   font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: 1.55;
   background-color: var(--color-paper);
   color: var(--color-ink);
-  line-height: 1.6;
 }
 
-h1 {
-  text-wrap: balance;
-}
-
+h1,
 h2,
 h3 {
-  font-family: var(--font-body);
-  font-weight: 900;
-  letter-spacing: -0.02em;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-synthesis: none;
+  letter-spacing: var(--tracking-display);
   line-height: 1.05;
+  overflow-wrap: break-word;
+  min-width: 0;
   text-wrap: balance;
 }
 
@@ -85,26 +148,18 @@ p {
 
 code,
 pre,
-.font-mono {
-  font-family: var(--font-mono);
+.font-mono,
+.fig {
+  font-family: var(--font-outlier);
+}
+
+.fig {
+  font-variant-numeric: tabular-nums;
 }
 
 ::selection {
-  background-color: var(--color-accent);
-  color: var(--color-accent-ink);
-}
-
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--color-shade);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--color-rule);
+  background: color-mix(in oklab, var(--color-accent) 28%, transparent);
+  color: var(--color-ink);
 }
 
 :focus-visible {
@@ -112,158 +167,198 @@ pre,
   outline-offset: 2px;
 }
 
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-color: var(--color-accent-2);
+}
+
 .skip-link {
   position: fixed;
   inset-inline-start: -9999px;
-  top: 12px;
-  z-index: 60;
+  top: var(--space-sm);
+  z-index: var(--z-sticky-nav);
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  border: var(--rule-bar) solid var(--color-ink);
-  border-radius: var(--radius-card);
-  background-color: var(--color-accent);
-  color: var(--color-accent-ink);
-  box-shadow: var(--shadow-card);
-  padding: 0 16px;
-  font-weight: 700;
-  font-size: 14px;
+  border-radius: var(--radius-stock);
+  background-color: var(--color-board);
+  color: var(--color-board-type);
+  box-shadow: var(--cast-stock);
+  padding: 0 var(--space-md);
+  font-weight: 500;
+  font-size: var(--text-sm);
 }
 
 .skip-link:focus-visible {
-  inset-inline-start: 16px;
+  inset-inline-start: var(--space-md);
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Hallmark Arcade Display Heading with single zero-blur RGB split */
-.arcade-display {
-  font-family: var(--font-display);
-  font-weight: 400;
-  line-height: 1.02;
-  text-transform: uppercase;
-  text-shadow:
-    -1.5px 0 0 var(--color-crt-r),
-    1.5px 0 0 var(--color-crt-c);
-}
-
-.arcade-wordmark {
-  font-family: var(--font-display);
-  font-weight: 400;
-  line-height: 1;
-  text-transform: uppercase;
-  text-shadow:
-    -1px 0 0 var(--color-crt-r),
-    1px 0 0 var(--color-crt-c);
-}
-
-/* Silkscreen 40px+ tabular score figure */
-.arcade-figure {
-  font-family: var(--font-outlier);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-/* Hard-offset coin-op primary button */
-.arcade-btn {
-  background-color: var(--color-accent);
-  color: var(--color-accent-ink);
-  border: var(--rule-bar) solid var(--color-ink);
-  border-radius: var(--radius-card);
-  font-weight: 700;
-  box-shadow: var(--shadow-card);
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    translate var(--dur-micro) var(--ease-out),
-    box-shadow var(--dur-micro) var(--ease-out);
-}
-
-.arcade-btn:active:not(:disabled) {
-  translate: 3px 3px;
-  box-shadow: 2px 2px 0 var(--color-accent-2);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .arcade-btn:hover:not(:disabled) {
-    translate: -1px -1px;
-    box-shadow: 7px 7px 0 var(--color-accent-2);
-  }
-}
-
-.arcade-btn-secondary {
-  background-color: var(--color-paper-2);
-  color: var(--color-ink);
-  border: var(--rule-bar) solid var(--color-rule);
-  border-radius: var(--radius-card);
-  font-weight: 700;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    translate var(--dur-micro) var(--ease-out),
-    border-color var(--dur-micro) ease,
-    color var(--dur-micro) ease;
-}
-
-.arcade-btn-secondary:active:not(:disabled) {
-  translate: 1px 1px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .arcade-btn-secondary:hover:not(:disabled) {
-    border-color: var(--color-accent-2);
-    color: var(--color-accent-2);
-  }
-}
-
-.arcade-well {
-  background-color: var(--color-paper-2);
-  border: var(--rule-bar) solid var(--color-rule);
-  border-radius: var(--radius-card);
-}
-
-.arcade-cursor-row {
-  background-color: var(--color-paper-2);
-  color: var(--color-ink);
-  transition: background-color 60ms steps(1), color 60ms steps(1);
-}
-
-.arcade-cursor-row[data-active='true'] {
-  background-color: var(--color-accent);
-  color: var(--color-accent-ink);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .arcade-cursor-row:hover:not([data-active='true']) {
-    background-color: var(--color-paper-3);
-  }
-}
-
-/* Arcade static aperture grille + scanline overlay for screens & wells only */
-.crt {
-  position: relative;
-  isolation: isolate;
-}
-
-.crt::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 10;
+/* Felt desk surface lit cleanly from left */
+.desk {
+  background-color: var(--color-desk);
   background-image:
-    repeating-linear-gradient(
-      to right,
-      color-mix(in oklab, var(--color-crt-r) 5%, transparent) 0 1px,
-      color-mix(in oklab, var(--color-crt-g) 5%, transparent) 1px 2px,
-      color-mix(in oklab, var(--color-crt-b) 5%, transparent) 2px 3px
-    ),
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0 2px,
-      color-mix(in oklab, var(--color-shade) 18%, transparent) 2px 3px
-    );
+    radial-gradient(85% 115% at 0% 25%, var(--color-cotton), transparent 62%),
+    var(--tex-desk);
+}
+
+/* Cotton stationery sheet resting on felt or paper */
+.stock {
+  background-color: var(--color-cotton);
+  background-image:
+    linear-gradient(100deg, var(--color-cotton), transparent 48%),
+    var(--tex-cotton);
+  color: var(--color-print);
+  border-radius: var(--radius-stock);
+  box-shadow: var(--edge-stock), var(--cast-stock);
+}
+
+.stock-flat {
+  background-color: var(--color-cotton);
+  background-image: var(--tex-cotton);
+  color: var(--color-print);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-stock);
+}
+
+.board {
+  background-color: var(--color-board);
+  color: var(--color-board-type);
+}
+
+.board-card {
+  background-color: var(--color-cotton);
+  background-image: var(--tex-cotton);
+  color: var(--color-print);
+  border-radius: var(--radius-stock);
+  box-shadow: var(--edge-stock), var(--cast-board);
+}
+
+.groove {
+  background-color: var(--color-paper-2);
+  border-radius: 10px;
+  box-shadow: var(--press-groove);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 48px;
+  padding: 0 var(--space-lg);
+  border: 0;
+  border-radius: var(--radius-stock);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    transform var(--dur-short) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out);
+}
+
+.btn-compact {
+  min-height: 44px;
+  padding: 0 var(--space-md);
+}
+
+.btn-ink {
+  background-color: var(--color-board);
+  color: var(--color-board-type);
+  text-shadow: 0 -0.75px 0 var(--color-ink);
+  box-shadow: var(--cast-stock);
+}
+
+.stock-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 48px;
+  padding: 0 var(--space-lg);
+  border: 0;
+  border-radius: var(--radius-stock);
+  font-weight: 500;
+  cursor: pointer;
+  background-color: var(--color-cotton);
+  background-image: var(--tex-cotton);
+  color: var(--color-print);
+  text-shadow: 0.5px 0.75px 0 var(--color-cotton);
+  box-shadow: var(--edge-stock), var(--cast-stock);
+  transition:
+    transform var(--dur-short) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out);
+}
+
+.stock-action-compact {
+  min-height: 44px;
+  padding: 0 var(--space-md);
+}
+
+.btn:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+.btn-ink:not(:disabled):hover {
+  box-shadow: var(--cast-stock-lift);
+}
+
+.stock-action:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: var(--edge-stock), var(--cast-stock-lift);
+}
+
+.btn:not(:disabled):active,
+.stock-action:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+.btn:disabled,
+.stock-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.coral-input {
+  width: 100%;
+  min-height: 48px;
+  border-radius: var(--radius-input);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  background-color: var(--color-cotton);
+  padding: var(--space-sm) var(--space-md);
+  color: var(--color-print);
+  transition: border-color var(--dur-micro) var(--ease-out);
+}
+
+.coral-input:focus {
+  border-color: var(--color-focus);
+  outline: 2px solid color-mix(in oklab, var(--color-focus) 22%, transparent);
+  outline-offset: 0;
+}
+
+/* Pressed Coral ink stamp for the one settled forensic state */
+.coral-stamp {
+  display: inline-block;
+  border: 1.5px solid var(--color-paid);
+  border-radius: 4px;
+  padding: var(--space-2xs) var(--space-sm);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--color-paid);
+  letter-spacing: -0.01em;
+  transform: rotate(-2.5deg);
+  opacity: 0.92;
+  user-select: none;
+}
+
+.svg-node-trigger:focus-visible {
+  outline: none;
 }
 
 .svg-node-trigger:focus-visible .svg-focus-ring {
@@ -271,11 +366,12 @@ pre,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .arcade-btn,
-  .arcade-btn-secondary {
-    transition: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

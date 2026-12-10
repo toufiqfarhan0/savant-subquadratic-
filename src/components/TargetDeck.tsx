@@ -45,7 +45,7 @@ function ElapsedTimer() {
     const id = setInterval(() => setSec((s) => s + 1), 1000);
     return () => clearInterval(id);
   }, []);
-  return <span className="tabular-nums">{sec}s</span>;
+  return <span className="fig">{sec}s</span>;
 }
 
 export function TargetDeck({
@@ -121,22 +121,21 @@ export function TargetDeck({
 
   return (
     <section aria-labelledby="workbench-heading" className="flex flex-col">
-      {/* Cabinet Marquee Title Block */}
-      <div className="crt border-b-2 border-[var(--color-rule)] bg-[var(--color-paper-2)] px-4 py-5 md:px-5">
-        <h1
+      <div className="border-b border-[var(--color-rule)] p-5">
+        <h2
           id="workbench-heading"
-          className="arcade-display text-2xl tracking-normal text-[var(--color-ink)]"
+          className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--color-ink)]"
         >
-          TRACE THE CHAIN
-        </h1>
-        <p className="mt-2 text-sm text-[var(--color-ink-2)]">
-          Load a full repository, commit diffs, and crash trace into SubQ Savant 4M.
+          Inspect repository
+        </h2>
+        <p className="mt-1.5 text-[14px] text-[var(--color-muted)]">
+          Pick an incident dossier or point ChronoTrace at a public GitHub repo.
         </p>
 
-        {/* Source & Effort Switches */}
-        <div className="mt-4 flex flex-wrap items-center gap-2">
+        {/* Coral Groove Controls */}
+        <div className="mt-4 flex flex-col gap-2.5">
           <div
-            className="flex flex-1 border-2 border-[var(--color-rule)] bg-[var(--color-paper)] p-[2px]"
+            className="groove flex p-[3px]"
             role="tablist"
             aria-label="Target repository source"
           >
@@ -158,11 +157,11 @@ export function TargetDeck({
                   disabled={isRunning}
                   onClick={() => onChangeSourceMode(tab.key)}
                   onKeyDown={(e) => onSourceKeyDown(idx, e)}
-                  className="min-h-[44px] flex-1 whitespace-nowrap px-2.5 text-xs font-bold disabled:cursor-not-allowed md:min-h-[34px]"
-                  style={{
-                    backgroundColor: active ? 'var(--color-accent-2)' : 'transparent',
-                    color: active ? 'var(--color-accent-ink)' : 'var(--color-ink-2)',
-                  }}
+                  className={`min-h-[44px] flex-1 cursor-pointer whitespace-nowrap rounded-[7px] px-3 text-[13px] font-medium transition-colors disabled:cursor-not-allowed ${
+                    active
+                      ? 'stock text-[var(--color-ink)]'
+                      : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'
+                  }`}
                 >
                   {tab.label}
                 </button>
@@ -171,7 +170,7 @@ export function TargetDeck({
           </div>
 
           <div
-            className="flex border-2 border-[var(--color-rule)] bg-[var(--color-paper)] p-[2px]"
+            className="groove flex p-[3px]"
             role="radiogroup"
             aria-label="Reasoning effort"
           >
@@ -191,11 +190,11 @@ export function TargetDeck({
                   disabled={isRunning}
                   onClick={() => onChangeReasoningEffort(eff.key)}
                   onKeyDown={(e) => onEffortKeyDown(idx, e)}
-                  className="min-h-[44px] whitespace-nowrap px-2.5 text-xs font-bold disabled:cursor-not-allowed md:min-h-[34px]"
-                  style={{
-                    backgroundColor: active ? 'var(--color-accent)' : 'transparent',
-                    color: active ? 'var(--color-accent-ink)' : 'var(--color-ink-2)',
-                  }}
+                  className={`min-h-[44px] flex-1 cursor-pointer whitespace-nowrap rounded-[7px] px-3 text-[13px] font-medium transition-colors disabled:cursor-not-allowed ${
+                    active
+                      ? 'stock text-[var(--color-ink)]'
+                      : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'
+                  }`}
                 >
                   {eff.label}
                 </button>
@@ -205,7 +204,6 @@ export function TargetDeck({
         </div>
       </div>
 
-      {/* Tabpanel: Coin-Op Cursor Row Selector */}
       {sourceMode === 'preset' ? (
         <div
           id="panel-preset"
@@ -216,7 +214,7 @@ export function TargetDeck({
           <div
             role="listbox"
             aria-label="Incident presets"
-            className="divide-y divide-[var(--color-rule)] border-b-2 border-[var(--color-rule)]"
+            className="divide-y divide-[var(--color-rule)] border-b border-[var(--color-rule)]"
           >
             {presets.map((preset, idx) => {
               const selected = preset.id === selectedPresetId;
@@ -235,50 +233,48 @@ export function TargetDeck({
                   disabled={isRunning}
                   onClick={() => onSelectPreset(preset.id)}
                   onKeyDown={(e) => onPresetKeyDown(idx, e)}
-                  className="arcade-cursor-row flex min-h-[48px] w-full items-start gap-2.5 px-4 py-3 text-left disabled:cursor-not-allowed md:px-5"
+                  className={`relative flex min-h-[56px] w-full cursor-pointer items-start gap-3 px-5 py-4 text-left transition-colors disabled:cursor-not-allowed ${
+                    selected
+                      ? 'bg-[var(--color-cotton)] text-[var(--color-ink)]'
+                      : 'bg-transparent text-[var(--color-ink-2)] hover:bg-[var(--color-paper)]'
+                  }`}
                 >
-                  <span className="mt-1 flex h-4 w-4 shrink-0 items-center justify-center font-mono text-xs font-bold">
-                    {selected ? (
-                      <span aria-hidden="true">&gt;</span>
-                    ) : icon ? (
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-y-2 left-0 w-[3px] rounded-r transition-opacity ${
+                      selected ? 'bg-[var(--color-paid)] opacity-100' : 'opacity-0'
+                    }`}
+                  />
+
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center">
+                    {icon ? (
                       <Image
                         src={icon.src}
                         alt=""
                         width={16}
                         height={16}
                         unoptimized
-                        className="h-3.5 w-auto"
+                        className="h-4 w-auto opacity-80"
                       />
                     ) : (
-                      <GitBranch size={14} aria-hidden="true" />
+                      <GitBranch size={16} aria-hidden="true" />
                     )}
                   </span>
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <span
-                        className="font-mono text-xs font-semibold"
-                        style={{
-                          color: selected ? 'var(--color-accent-ink)' : 'var(--color-accent-2)',
-                        }}
+                        className={`font-mono text-[12px] font-medium ${
+                          selected ? 'text-[var(--color-paid)]' : 'text-[var(--color-ink-2)]'
+                        }`}
                       >
                         {preset.repoName}
                       </span>
-                      <span
-                        className="whitespace-nowrap text-xs font-bold tabular-nums"
-                        style={{
-                          color: selected ? 'var(--color-accent-ink)' : 'var(--color-muted)',
-                        }}
-                      >
+                      <span className="fig whitespace-nowrap text-[12px] text-[var(--color-muted)]">
                         {preset.commitsCount} commits
                       </span>
                     </div>
-                    <p
-                      className="mt-0.5 text-sm font-bold leading-snug"
-                      style={{
-                        color: selected ? 'var(--color-accent-ink)' : 'var(--color-ink)',
-                      }}
-                    >
+                    <p className="mt-1 text-[14px] font-medium leading-snug text-[var(--color-ink)]">
                       {preset.title}
                     </p>
                   </div>
@@ -288,12 +284,12 @@ export function TargetDeck({
           </div>
 
           {activePreset && (
-            <div className="border-b-2 border-[var(--color-rule)] bg-[var(--color-paper-2)] p-4 md:px-5">
-              <div className="mb-1.5 flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-[var(--color-accent)]">
+            <div className="border-b border-[var(--color-rule)] bg-[var(--color-paper)] p-5">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="text-[13px] font-medium text-[var(--color-ink-2)]">
                   Crash signal
                 </span>
-                <span className="text-xs font-bold tabular-nums text-[var(--color-muted)]">
+                <span className="fig text-[12px] text-[var(--color-muted)]">
                   {activePreset.filesCount} files
                 </span>
               </div>
@@ -301,7 +297,7 @@ export function TargetDeck({
                 tabIndex={0}
                 role="region"
                 aria-label="Failing stack trace"
-                className="max-h-28 overflow-auto whitespace-pre-wrap break-words border-2 border-[var(--color-rule)] bg-[var(--color-paper)] p-2.5 font-mono text-xs leading-relaxed text-[var(--diff-del-text)]"
+                className="max-h-32 overflow-auto whitespace-pre-wrap break-words rounded-[6px] border border-[var(--color-rule)] bg-[var(--color-cotton)] p-3 font-mono text-[12px] leading-relaxed text-[var(--diff-del-text)]"
               >
                 {activePreset.stackTrace}
               </pre>
@@ -309,15 +305,15 @@ export function TargetDeck({
                 type="button"
                 disabled={isRunning}
                 onClick={onRunTrace}
-                className="arcade-btn mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 whitespace-nowrap px-5 text-sm disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn btn-ink mt-4 w-full whitespace-nowrap text-[15px]"
               >
-                <Play size={15} weight="fill" className="translate-x-[1px]" aria-hidden="true" />
+                <Play size={15} weight="fill" aria-hidden="true" />
                 {isRunning ? (
                   <span>
-                    TRACING (<ElapsedTimer />)…
+                    Tracing (<ElapsedTimer />)…
                   </span>
                 ) : (
-                  'Run causal trace'
+                  <span>Run causal trace</span>
                 )}
               </button>
             </div>
@@ -333,20 +329,20 @@ export function TargetDeck({
             e.preventDefault();
             onRunTrace();
           }}
-          className="space-y-3 border-b-2 border-[var(--color-rule)] bg-[var(--color-paper-2)] p-4 md:px-5"
+          className="space-y-4 border-b border-[var(--color-rule)] bg-[var(--color-paper)] p-5"
         >
           <div>
             <label
               htmlFor="github-repo-input"
-              className="mb-1.5 block text-xs font-bold text-[var(--color-ink-2)]"
+              className="mb-1.5 block text-[13px] font-medium text-[var(--color-ink-2)]"
             >
               Public GitHub repository
             </label>
             <div className="relative">
               <MagnifyingGlass
-                size={15}
-                weight="bold"
-                className="pointer-events-none absolute left-3 top-4 text-[var(--color-accent-2)]"
+                size={16}
+                weight="regular"
+                className="pointer-events-none absolute left-3 top-4 text-[var(--color-muted)]"
                 aria-hidden="true"
               />
               <input
@@ -357,18 +353,19 @@ export function TargetDeck({
                 value={githubRepo}
                 onChange={(e) => onChangeGithubRepo(e.target.value)}
                 placeholder="owner/repo or GitHub URL"
-                className="min-h-[48px] w-full border-2 border-[var(--color-muted)] bg-[var(--color-paper)] pl-9 pr-3 font-mono text-base text-[var(--color-ink)] placeholder:text-[var(--color-muted)] sm:text-xs"
+                className="coral-input pl-9 pr-3 font-mono text-[13px]"
               />
             </div>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-2.5 flex flex-wrap gap-2">
               {['vercel/swr', 'colinhacks/zod'].map((sample) => (
                 <button
                   key={sample}
                   type="button"
                   onClick={() => onChangeGithubRepo(sample)}
-                  className="arcade-btn-secondary min-h-[44px] px-3 text-xs md:min-h-[34px]"
+                  className="stock-action stock-action-compact whitespace-nowrap text-[12px]"
                 >
-                  Use <span className="font-mono">{sample}</span>
+                  <span>Use</span>
+                  <span className="font-mono">{sample}</span>
                 </button>
               ))}
             </div>
@@ -377,7 +374,7 @@ export function TargetDeck({
           <div>
             <label
               htmlFor="custom-stack-trace"
-              className="mb-1.5 block text-xs font-bold text-[var(--color-ink-2)]"
+              className="mb-1.5 block text-[13px] font-medium text-[var(--color-ink-2)]"
             >
               Stack trace or regression symptom
             </label>
@@ -389,22 +386,22 @@ export function TargetDeck({
               value={customStackTrace}
               onChange={(e) => onChangeCustomStackTrace(e.target.value)}
               placeholder="TypeError: Cannot read properties of undefined"
-              className="w-full border-2 border-[var(--color-muted)] bg-[var(--color-paper)] p-3 font-mono text-base text-[var(--color-ink)] placeholder:text-[var(--color-muted)] sm:text-xs"
+              className="coral-input min-h-[92px] py-2.5 font-mono text-[12px] leading-relaxed"
             />
           </div>
 
           <button
             type="submit"
             disabled={isRunning}
-            className="arcade-btn inline-flex min-h-[48px] w-full items-center justify-center gap-2 whitespace-nowrap px-5 text-sm disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn btn-ink w-full whitespace-nowrap text-[15px]"
           >
-            <Play size={15} weight="fill" className="translate-x-[1px]" aria-hidden="true" />
+            <Play size={15} weight="fill" aria-hidden="true" />
             {isRunning ? (
               <span>
-                INGESTING (<ElapsedTimer />)…
+                Ingesting (<ElapsedTimer />)…
               </span>
             ) : (
-              'Ingest and trace'
+              <span>Ingest and trace</span>
             )}
           </button>
         </form>

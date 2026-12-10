@@ -27,7 +27,8 @@ async function run() {
   const homeRes = await fetch(`${BASE_URL}/`);
   assert.equal(homeRes.status, 200, 'GET / should return 200');
   const html = await homeRes.text();
-  assert.ok(html.includes('TRACE THE CHAIN'), 'SSR HTML should render Arcade marquee heading');
+  assert.ok(html.includes('Find the commit behind the crash.'), 'SSR HTML should render Coral hero headline');
+  assert.ok(html.includes('Inspect repository'), 'SSR HTML should render workbench panel heading');
   assert.ok(html.includes('Skip to main content'), 'SSR HTML should include WCAG skip link');
   assert.ok(!html.includes('animate-pulse'), 'SSR HTML must not contain animate-pulse slop');
   assert.ok(!html.includes('sk-'), 'SSR HTML must never leak API keys');
