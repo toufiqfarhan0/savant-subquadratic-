@@ -24,8 +24,8 @@ const HERO_NODES: HeroCommitNode[] = [
     role: 'Origin',
     ragVisible: false,
     summary: 'Disabled strictCleanupGuard during database migration. Zero mention of webhook errors.',
-    x: 110,
-    y: 165,
+    x: 105,
+    y: 162,
   },
   {
     id: 'amplifier',
@@ -35,8 +35,8 @@ const HERO_NODES: HeroCommitNode[] = [
     role: 'Amplifier',
     ragVisible: false,
     summary: 'Raised MAX_BURST_FANOUT from 4 to 24 against a 16-slot connection pool.',
-    x: 295,
-    y: 115,
+    x: 292,
+    y: 112,
   },
   {
     id: 'trigger',
@@ -46,8 +46,8 @@ const HERO_NODES: HeroCommitNode[] = [
     role: 'Trigger',
     ragVisible: true,
     summary: 'Added early return on duplicate webhooks before the try/finally release block.',
-    x: 485,
-    y: 165,
+    x: 478,
+    y: 162,
   },
 ];
 
@@ -61,116 +61,90 @@ export function HeroCausalSvg() {
         <div className="text-sm font-medium text-[var(--ink-primary)]">
           Single-request 4M-token causal graph vs. Top-K RAG spotlight
         </div>
-        <span className="text-xs tabular-nums text-[var(--accent-amber)]">
-          <span className="font-mono">4,194,304</span> token window
+        <span className="text-xs tabular-nums text-[var(--ink-secondary)]">
+          <span className="font-mono font-medium text-[var(--accent-primary)]">4,194,304</span>{' '}
+          token window
         </span>
       </div>
 
       <div className="surface-inset overflow-hidden p-3">
         <svg
-          viewBox="0 0 640 265"
+          viewBox="0 0 640 258"
           className="h-auto w-full"
-          role="img"
-          aria-label="Animated causal commit graph showing Savant connecting three historical commits while Top-K RAG only sees the latest file"
+          aria-label="Causal commit graph showing Savant connecting three historical commits while Top-K RAG sees only the latest commit"
         >
-          <defs>
-            <radialGradient id="ragBlindSpot" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#f87171" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#f87171" stopOpacity="0" />
-            </radialGradient>
-            <linearGradient id="savantBeam" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#8fa3bf" />
-              <stop offset="50%" stopColor="#e2b441" />
-              <stop offset="100%" stopColor="#4ade80" />
-            </linearGradient>
-          </defs>
-
-          {/* Subtle instrument horizon rings */}
-          <circle
-            cx="320"
-            cy="155"
-            r="175"
-            fill="none"
-            stroke="rgba(148,174,214,0.08)"
-            strokeWidth="1"
-            strokeDasharray="3 5"
-          />
-          <circle
-            cx="320"
-            cy="155"
-            r="115"
-            fill="none"
-            stroke="rgba(148,174,214,0.08)"
-            strokeWidth="1"
-          />
-
-          {/* Radar sweep subtle arm */}
-          <g className="svg-radar-sweep" style={{ transformOrigin: '320px 155px' }}>
-            <line
-              x1="320"
-              y1="155"
-              x2="435"
-              y2="92"
-              stroke="rgba(226,180,65,0.22)"
-              strokeWidth="1.5"
-            />
-          </g>
-
-          {/* Top-K RAG narrow spotlight around Dec trigger only */}
-          <ellipse cx="515" cy="165" rx="95" ry="62" fill="url(#ragBlindSpot)" />
+          {/* Top-K RAG narrow retrieval box around Dec trigger only */}
           <rect
-            x="432"
-            y="108"
-            width="172"
-            height="104"
-            rx="10"
-            fill="none"
-            stroke="#f87171"
-            strokeOpacity="0.45"
+            x="426"
+            y="102"
+            width="174"
+            height="108"
+            rx="8"
+            fill="var(--signal-red-soft)"
+            stroke="var(--signal-red)"
+            strokeOpacity="0.55"
             strokeWidth="1.2"
             strokeDasharray="4 4"
           />
           <text
-            x="518"
-            y="98"
+            x="500"
+            y="92"
             textAnchor="middle"
-            fill="#f87171"
-            fontSize="11"
+            fill="var(--signal-red)"
+            fontSize="12"
+            fontWeight="500"
             fontFamily="var(--font-mono), monospace"
           >
-            Top-K RAG window (misses Sep + Oct)
+            Top-K RAG (misses Sep + Oct)
           </text>
 
+          {/* Subtle vertical timeline ticks */}
+          {[105, 292, 478, 566].map((tx) => (
+            <line
+              key={tx}
+              x1={tx}
+              y1="62"
+              x2={tx}
+              y2="162"
+              stroke="var(--border-subtle)"
+              strokeWidth="1"
+              strokeDasharray="2 3"
+            />
+          ))}
+
           {/* Chronological baseline */}
-          <line x1="56" y1="165" x2="584" y2="165" stroke="rgba(148,174,214,0.2)" strokeWidth="1.5" />
+          <line x1="56" y1="162" x2="584" y2="162" stroke="var(--border-strong)" strokeWidth="1.5" />
 
-          {/* Savant unified 4M causal beam */}
+          {/* Savant unified causal curve with signal pulse on selection */}
           <motion.path
-            d="M 110 165 C 175 72, 230 75, 295 115 C 365 72, 425 88, 485 165"
+            key={`curve-${active.id}`}
+            d="M 105 162 C 172 72, 228 74, 292 112 C 362 72, 422 86, 478 162"
             fill="none"
-            stroke="url(#savantBeam)"
-            strokeWidth="2.5"
-            initial={{ pathLength: 0, opacity: 0.3 }}
+            stroke="var(--accent-primary)"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            initial={{ pathLength: 0, opacity: 0.35 }}
             animate={{ pathLength: 1, opacity: 1 }}
-            transition={{ duration: 1.1, ease: [0.23, 1, 0.32, 1] }}
-          />
-          <path
-            d="M 110 165 C 175 72, 230 75, 295 115 C 365 72, 425 88, 485 165"
-            fill="none"
-            stroke="#e2b441"
-            strokeWidth="2"
-            className="svg-causal-flow"
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           />
 
-          {/* Incident failure node on far right */}
-          <line x1="485" y1="165" x2="565" y2="165" stroke="#f87171" strokeWidth="2" />
-          <circle cx="565" cy="165" r="8" fill="#f87171" />
+          {/* Trigger to Outage edge */}
+          <line x1="478" y1="162" x2="566" y2="162" stroke="var(--signal-red)" strokeWidth="2" />
+          <circle
+            cx="566"
+            cy="162"
+            r="7.5"
+            fill="var(--signal-red)"
+            stroke="var(--bg-inset)"
+            strokeWidth="2.5"
+          />
           <text
-            x="565"
-            y="192"
+            x="566"
+            y="188"
             textAnchor="middle"
-            fill="#f87171"
+            fill="var(--signal-red)"
             fontSize="11"
+            fontWeight="500"
             fontFamily="var(--font-mono), monospace"
           >
             Outage
@@ -179,7 +153,7 @@ export function HeroCausalSvg() {
           {/* Interactive commit nodes */}
           {HERO_NODES.map((node) => {
             const isSelected = node.id === active.id;
-            const nodeColor = node.ragVisible ? '#4ade80' : '#e2b441';
+            const nodeColor = node.ragVisible ? 'var(--signal-green)' : 'var(--accent-primary)';
             return (
               <g
                 key={node.id}
@@ -196,43 +170,43 @@ export function HeroCausalSvg() {
                   }
                 }}
               >
-                <circle cx={node.x} cy={node.y} r="24" fill="transparent" />
+                <circle cx={node.x} cy={node.y} r="30" fill="transparent" />
                 {isSelected && (
                   <motion.circle
                     layoutId="hero-node-ring"
                     cx={node.x}
                     cy={node.y}
-                    r="20"
+                    r="18"
                     fill="none"
-                    stroke="#e2b441"
+                    stroke="var(--ink-primary)"
                     strokeWidth="1.5"
-                    transition={{ type: 'spring', duration: 0.35, bounce: 0 }}
+                    transition={{ type: 'spring', duration: 0.3, bounce: 0 }}
                   />
                 )}
                 <circle
                   cx={node.x}
                   cy={node.y}
-                  r="11"
+                  r="9.5"
                   fill={nodeColor}
-                  stroke="#09101e"
-                  strokeWidth="3"
+                  stroke="var(--bg-inset)"
+                  strokeWidth="2.5"
                 />
                 <text
                   x={node.x}
-                  y={node.y + 30}
+                  y={node.y + 29}
                   textAnchor="middle"
-                  fill="#edf2fa"
+                  fill="var(--ink-primary)"
                   fontSize="11.5"
-                  fontWeight="600"
+                  fontWeight="500"
                   fontFamily="var(--font-mono), monospace"
                 >
                   {node.sha}
                 </text>
                 <text
                   x={node.x}
-                  y={node.y + 46}
+                  y={node.y + 44}
                   textAnchor="middle"
-                  fill="#8fa3bf"
+                  fill="var(--ink-muted)"
                   fontSize="11"
                 >
                   {node.month} ({node.role})
@@ -241,42 +215,48 @@ export function HeroCausalSvg() {
             );
           })}
 
-          {/* Savant single-request scope bracket */}
-          <path d="M 64 232 L 64 242 L 576 242 L 576 232" fill="none" stroke="#4ade80" strokeOpacity="0.5" strokeWidth="1.2" />
+          {/* Savant single-request bracket */}
+          <path
+            d="M 64 226 L 64 235 L 576 235 L 576 226"
+            fill="none"
+            stroke="var(--accent-primary)"
+            strokeOpacity="0.65"
+            strokeWidth="1.2"
+          />
           <text
             x="320"
-            y="257"
+            y="251"
             textAnchor="middle"
-            fill="#4ade80"
+            fill="var(--accent-primary)"
             fontSize="11"
+            fontWeight="500"
             fontFamily="var(--font-mono), monospace"
           >
-            SubQ Savant 1.4 ingests entire history + diffs in 1 request
+            SubQ Savant 1.4 ingests entire history and diffs in one request
           </text>
         </svg>
       </div>
 
-      {/* Smooth node inspector readout */}
-      <div className="mt-3 min-h-[72px]">
+      <div className="mt-3 min-h-[68px]">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={active.id}
-            initial={{ opacity: 0, y: 4, filter: 'blur(4px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, y: -4, filter: 'blur(4px)' }}
-            transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
             className="surface-inset flex flex-col gap-1.5 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-                <span className="font-semibold text-[var(--accent-amber)]">{active.sha}</span>
+                <span className="font-medium text-[var(--accent-primary)]">{active.sha}</span>
                 <span className="text-[var(--ink-secondary)]">{active.file}</span>
               </div>
               <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">{active.summary}</p>
             </div>
             <span
-              className={`shrink-0 self-start rounded-[6px] px-2.5 py-1 text-xs font-medium sm:self-center ${
-                active.ragVisible ? 'badge-green' : 'badge-red'
+              className={`shrink-0 self-start rounded-[5px] px-2.5 py-1 text-xs font-medium sm:self-center ${
+                active.ragVisible ? 'badge-green-outline' : 'badge-red-outline'
               }`}
             >
               {active.ragVisible ? 'Visible to RAG' : 'Invisible to RAG'}

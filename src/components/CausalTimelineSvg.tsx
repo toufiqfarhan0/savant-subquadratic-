@@ -36,30 +36,28 @@ export function CausalTimelineSvg({
             {rootCauseSummary}
           </p>
         </div>
-        <span className="badge-red shrink-0 self-start rounded-[6px] px-2.5 py-1 text-xs font-medium">
+        <span className="badge-red-outline shrink-0 self-start rounded-[5px] px-2.5 py-1 text-xs font-medium">
           Broken invariant
         </span>
       </div>
 
-      <div className="surface-inset-red mb-4 px-3.5 py-2.5 font-mono text-xs">
+      <div className="surface-inset-red mb-4 px-3.5 py-2.5 font-mono text-xs text-[var(--signal-red)]">
         {invariantBroken}
       </div>
 
-      {/* Interactive SVG Causal Arc Timeline */}
       <div className="surface-inset overflow-x-auto p-3">
         <svg
-          viewBox={`0 0 ${svgWidth} 195`}
+          viewBox={`0 0 ${svgWidth} 190`}
           className="h-44 w-full min-w-[600px]"
-          role="img"
           aria-label="Interactive timeline of causal commits"
         >
           <line
             x1="40"
-            y1="115"
+            y1="112"
             x2={svgWidth - 40}
-            y2="115"
-            stroke="rgba(148, 174, 214, 0.2)"
-            strokeWidth="2"
+            y2="112"
+            stroke="var(--border-strong)"
+            strokeWidth="1.5"
           />
 
           {chain.map((node, idx) => {
@@ -68,13 +66,16 @@ export function CausalTimelineSvg({
             const x2 = paddingX + ((idx + 1) / Math.max(1, nodeCount - 1)) * spanX;
             const midX = (x1 + x2) / 2;
             return (
-              <path
+              <motion.path
                 key={`arc-${node.sha}`}
-                d={`M ${x1} 115 Q ${midX} 35 ${x2} 115`}
+                d={`M ${x1} 112 Q ${midX} 34 ${x2} 112`}
                 fill="none"
-                stroke="#e2b441"
+                stroke="var(--accent-primary)"
                 strokeWidth="2"
-                className="svg-causal-flow"
+                strokeLinecap="round"
+                initial={{ pathLength: 0, opacity: 0.35 }}
+                animate={{ pathLength: 1, opacity: 1 }}
+                transition={{ duration: 0.55, delay: idx * 0.12, ease: [0.22, 1, 0.36, 1] }}
               />
             );
           })}
@@ -85,10 +86,10 @@ export function CausalTimelineSvg({
             const isSelected = selectedNode?.step === node.step;
             const fillColor =
               node.roleInChain === 'origin'
-                ? '#8fa3bf'
+                ? 'var(--ink-secondary)'
                 : node.roleInChain === 'amplifier'
-                  ? '#e2b441'
-                  : '#f87171';
+                  ? 'var(--accent-primary)'
+                  : 'var(--signal-red)';
 
             return (
               <g
@@ -106,54 +107,54 @@ export function CausalTimelineSvg({
                   }
                 }}
               >
-                <circle cx={x} cy="115" r="24" fill="transparent" />
+                <circle cx={x} cy="112" r="24" fill="transparent" />
                 {isSelected && (
                   <motion.circle
                     layoutId="workbench-node-ring"
                     cx={x}
-                    cy="115"
-                    r="21"
+                    cy="112"
+                    r="20"
                     fill="none"
-                    stroke="#e2b441"
+                    stroke="var(--ink-primary)"
                     strokeWidth="1.5"
-                    transition={{ type: 'spring', duration: 0.35, bounce: 0 }}
+                    transition={{ type: 'spring', duration: 0.3, bounce: 0 }}
                   />
                 )}
                 <circle
                   cx={x}
-                  cy="115"
-                  r="13"
+                  cy="112"
+                  r="12.5"
                   fill={fillColor}
-                  stroke="#09101e"
-                  strokeWidth="3"
+                  stroke="var(--bg-inset)"
+                  strokeWidth="2.5"
                 />
                 <text
                   x={x}
-                  y="119"
+                  y="116"
                   textAnchor="middle"
-                  fill="#09101e"
+                  fill="var(--ink-on-accent)"
                   fontSize="11"
-                  fontWeight="700"
+                  fontWeight="600"
                   fontFamily="var(--font-mono), monospace"
                 >
                   {node.step}
                 </text>
                 <text
                   x={x}
-                  y="150"
+                  y="147"
                   textAnchor="middle"
-                  fill="#edf2fa"
+                  fill="var(--ink-primary)"
                   fontSize="12"
-                  fontWeight="700"
+                  fontWeight="500"
                   fontFamily="var(--font-mono), monospace"
                 >
                   {node.sha}
                 </text>
                 <text
                   x={x}
-                  y="168"
+                  y="165"
                   textAnchor="middle"
-                  fill="#8fa3bf"
+                  fill="var(--ink-muted)"
                   fontSize="11"
                 >
                   {node.roleInChain} ({Math.round(node.snapSuspicion * 100)}%)
@@ -164,20 +165,19 @@ export function CausalTimelineSvg({
         </svg>
       </div>
 
-      {/* Selected commit inspector + Snap radar top scores */}
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="surface-inset min-w-0 p-4 lg:col-span-7">
           <AnimatePresence mode="wait" initial={false}>
             {selectedNode && (
               <motion.div
                 key={`detail-${selectedNode.step}-${selectedNode.sha}`}
-                initial={{ opacity: 0, y: 4, filter: 'blur(4px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                exit={{ opacity: 0, y: -4, filter: 'blur(4px)' }}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
               >
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold text-[var(--accent-amber)]">
+                  <span className="font-mono text-xs font-medium text-[var(--accent-primary)]">
                     Step {selectedNode.step}: {selectedNode.sha} ({selectedNode.roleInChain})
                   </span>
                   <span className="text-xs text-[var(--ink-muted)]">
@@ -194,10 +194,10 @@ export function CausalTimelineSvg({
                 <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
                   {selectedNode.mechanism}
                 </p>
-                <div className="alert-red mt-3 rounded-[8px] p-3 text-xs text-[var(--ink-primary)]">
-                  <span className="mr-1.5 font-semibold text-[var(--signal-red)]">
+                <div className="alert-red mt-3 rounded-[6px] p-3 text-xs leading-relaxed text-[var(--ink-primary)]">
+                  <span className="font-semibold text-[var(--signal-red)]">
                     Why RAG missed:
-                  </span>
+                  </span>{' '}
                   {selectedNode.whyRagMissed}
                 </div>
               </motion.div>
@@ -207,7 +207,7 @@ export function CausalTimelineSvg({
 
         <div className="surface-inset min-w-0 p-4 lg:col-span-5">
           <div className="mb-3 text-xs font-semibold text-[var(--ink-primary)]">
-            SubQ Snap commit suspicion radar (/v1/systemone)
+            SubQ Snap commit suspicion radar (<span className="font-mono">/v1/systemone</span>)
           </div>
           <div className="space-y-3">
             {snapScores.slice(0, 5).map((item) => {
@@ -216,7 +216,13 @@ export function CausalTimelineSvg({
                 <div key={item.sha}>
                   <div className="mb-1 flex items-center justify-between font-mono text-xs tabular-nums">
                     <span className="text-[var(--ink-primary)]">{item.sha}</span>
-                    <span className={pct >= 70 ? 'text-[var(--accent-amber)]' : 'text-[var(--ink-muted)]'}>
+                    <span
+                      className={
+                        pct >= 70
+                          ? 'font-medium text-[var(--accent-primary)]'
+                          : 'text-[var(--ink-muted)]'
+                      }
+                    >
                       {pct}%
                     </span>
                   </div>
@@ -224,9 +230,9 @@ export function CausalTimelineSvg({
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${Math.max(4, pct)}%` }}
-                      transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
+                      transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
                       className={`h-full rounded-full ${
-                        pct >= 70 ? 'bg-[var(--accent-amber)]' : 'bg-[var(--ink-muted)]'
+                        pct >= 70 ? 'bg-[var(--accent-primary)]' : 'bg-[var(--ink-muted)]'
                       }`}
                     />
                   </div>

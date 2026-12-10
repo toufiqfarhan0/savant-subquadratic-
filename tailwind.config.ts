@@ -24,9 +24,13 @@ const config: Config = {
           subtle: 'var(--border-subtle)',
           strong: 'var(--border-strong)',
         },
+        accent: {
+          primary: 'var(--accent-primary)',
+          soft: 'var(--accent-primary-soft)',
+        },
         signal: {
-          amber: 'var(--accent-amber)',
-          amberSoft: 'var(--accent-amber-soft)',
+          amber: 'var(--signal-amber)',
+          amberSoft: 'var(--signal-amber-soft)',
           green: 'var(--signal-green)',
           red: 'var(--signal-red)',
         },

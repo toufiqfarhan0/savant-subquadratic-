@@ -150,12 +150,15 @@ export function ChronoTraceApp({
 
             {isRunning ? (
               <div className="space-y-4" aria-busy="true" aria-label="Running causal trace">
-                <div className="surface-panel animate-pulse p-5">
-                  <div className="h-20 rounded-[8px] bg-[var(--bg-elevated)]" />
+                <div className="surface-panel p-5">
+                  <div className="mb-3 text-xs font-medium text-[var(--ink-secondary)]">
+                    Running SubQ Snap pre-triage and Savant 4M causal synthesis ({elapsedSec}s)...
+                  </div>
+                  <div className="h-14 rounded-[6px] bg-[var(--bg-inset)]" />
                 </div>
-                <div className="surface-panel animate-pulse p-6">
-                  <div className="mb-4 h-5 w-56 rounded bg-[var(--bg-elevated)]" />
-                  <div className="h-44 rounded-[8px] bg-[var(--bg-elevated)]" />
+                <div className="surface-panel p-6">
+                  <div className="mb-4 h-5 w-56 rounded bg-[var(--bg-inset)]" />
+                  <div className="h-44 rounded-[6px] bg-[var(--bg-inset)]" />
                 </div>
               </div>
             ) : (
