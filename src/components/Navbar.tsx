@@ -39,12 +39,15 @@ export const Navbar = memo(function Navbar({
           <nav aria-label="Primary navigation" className="flex items-center gap-3.5 md:gap-6">
             {NAV_LINKS.map((item) => {
               const isCurrent = activeRoute === item.key;
+              const hideOnWideMarketing = !showWorkbenchControls && item.key === 'workbench';
               return (
                 <Link
                   key={item.key}
                   href={item.href}
                   aria-current={isCurrent ? 'page' : undefined}
                   className={`inline-flex min-h-[44px] items-center whitespace-nowrap text-[14px] font-medium underline underline-offset-4 transition-colors ${
+                    hideOnWideMarketing ? 'sm:hidden ' : ''
+                  }${
                     isCurrent
                       ? 'text-[var(--color-ink)] decoration-[var(--color-accent-2)]'
                       : 'text-[var(--color-ink-2)] decoration-transparent hover:text-[var(--color-ink)] hover:decoration-[var(--color-accent-2)]'
