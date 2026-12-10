@@ -1,16 +1,15 @@
 import type { Metadata } from 'next';
-import '@fontsource/ibm-plex-sans/400.css';
-import '@fontsource/ibm-plex-sans/500.css';
-import '@fontsource/ibm-plex-sans/600.css';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
-import '@fontsource/ibm-plex-mono/600.css';
+import '@fontsource/bungee/400.css';
+import '@fontsource/chivo/400.css';
+import '@fontsource/chivo/700.css';
+import '@fontsource/chivo/900.css';
+import '@fontsource/silkscreen/700.css';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'ChronoTrace | Repository-Scale Causal Incident Engine',
+  title: 'CHRONOTRACE // SubQ Savant 4M Arcade Forensics',
   description:
-    'Ingest an entire repository, git commit history, and a failing stack trace in one SubQ Savant 4M-token request paired with SubQ Snap to pinpoint multi-commit regressions.',
+    'Trace multi-commit regressions across your full codebase in one 4M-token SubQ Savant call.',
 };
 
 export default function RootLayout({

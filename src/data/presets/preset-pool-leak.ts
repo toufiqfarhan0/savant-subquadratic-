@@ -7,7 +7,7 @@ export const PRESET_POOL_LEAK: IncidentInput = {
   branch: 'main',
   title: 'Checkout webhook pool deadlocks 14 minutes after burst retries',
   summary:
-    'Production workers stall with ConnectionAcquireTimeout under traffic spikes. Three commits over 10 weeks—flag toggle, queue fanout bump, and idempotent early return—silently conspired to leak connections.',
+    'Production workers stall with ConnectionAcquireTimeout under traffic spikes. Three commits over 10 weeks (flag toggle, queue fanout bump, and idempotent early return) combined to leak connections.',
   stackTrace: [
     'TimeoutError: ConnectionAcquireTimeout after 5000ms at ConnectionPool.acquire (src/db/pool.ts:48)',
     '  at dispatchWebhookEvent (src/webhooks/dispatcher.ts:94)',

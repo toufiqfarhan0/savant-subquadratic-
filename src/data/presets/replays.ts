@@ -31,7 +31,7 @@ export const PRESET_REPLAYS: Record<string, PresetReplay> = {
           file: 'src/config/runtime-flags.ts',
           roleInChain: 'origin',
           mechanism: 'Set strictCleanupGuard = false, removing the automatic timeout lease recovery safety net.',
-          whyRagMissed: 'Commit only touches runtime-flags.ts and mentions "postgres 17 migration"—zero lexical overlap with ConnectionAcquireTimeout or dispatcher.ts.',
+          whyRagMissed: 'Commit only touches runtime-flags.ts and mentions "postgres 17 migration": zero lexical overlap with ConnectionAcquireTimeout or dispatcher.ts.',
           snapSuspicion: 0.89,
         },
         {

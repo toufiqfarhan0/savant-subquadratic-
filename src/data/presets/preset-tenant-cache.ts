@@ -7,7 +7,7 @@ export const PRESET_TENANT_CACHE: IncidentInput = {
   branch: 'main',
   title: 'Cross-tenant billing profile bleed on Edge CDN cache hit',
   summary:
-    'Enterprise customers occasionally see another org invoice header. Three separate changes—proxy header normalization, cache key simplification, and session fallback—combined across 8 weeks.',
+    'Enterprise customers occasionally see another org invoice header. Three separate changes (proxy header normalization, cache key simplification, and session fallback) combined across 8 weeks.',
   stackTrace: [
     'InvariantViolation: TenantMismatchError expected org=org_9918 got org=org_1042 at assertTenantBoundary (src/auth/guard.ts:39)',
     '  at resolveBillingBanner (src/routes/billing.ts:52)',

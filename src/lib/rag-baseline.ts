@@ -48,7 +48,7 @@ function buildChunks(input: IncidentInput): RawChunk[] {
       chunks.push({
         id: `commit:${commit.sha}#${part}`,
         sourceType: 'commit',
-        sourceRef: `${commit.sha} — ${commit.message}`,
+        sourceRef: `${commit.sha}: ${commit.message}`,
         commitSha: commit.sha,
         text: slice,
         isCulprit,

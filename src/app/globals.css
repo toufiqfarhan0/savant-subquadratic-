@@ -1,61 +1,97 @@
-/* Hallmark: almanac modern-minimal app */
+/* Hallmark: shape=app screen, genre=playful, theme=arcade (by request), arcade=ember/grille, posture=full-palette */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  color-scheme: light;
-  --font-sans: 'IBM Plex Sans';
-  --font-mono: 'IBM Plex Mono';
-  --bg-canvas: #f4f6f8;
-  --bg-header: #fcfcfd;
-  --bg-panel: #fcfcfd;
-  --bg-elevated: #eff2f6;
-  --bg-inset: #f6f8fa;
-  --border-subtle: rgba(17, 24, 36, 0.1);
-  --border-strong: rgba(17, 24, 36, 0.22);
-  --selection-bg: rgba(29, 78, 216, 0.16);
-  --thumb-scroll: rgba(17, 24, 36, 0.2);
-  --shadow-subtle: rgba(17, 24, 36, 0.05);
-  --shadow-lift: rgba(17, 24, 36, 0.09);
-  --ink-primary: #111824;
-  --ink-secondary: #434e5e;
-  --ink-muted: #5c677a;
-  --ink-on-accent: #f7f9fc;
-  --accent-primary: #1d4ed8;
-  --accent-primary-hover: #1e40af;
-  --accent-primary-soft: rgba(29, 78, 216, 0.08);
-  --accent-primary-border: rgba(29, 78, 216, 0.26);
-  --ink-btn: #111824;
-  --ink-btn-hover: #1f2b3d;
-  --signal-green: #15803d;
-  --signal-green-soft: rgba(21, 128, 61, 0.08);
-  --signal-green-border: rgba(21, 128, 61, 0.26);
-  --signal-red: #b91c1c;
-  --signal-red-soft: rgba(185, 28, 28, 0.07);
-  --signal-red-border: rgba(185, 28, 28, 0.24);
-  --signal-amber: #b45309;
-  --signal-amber-soft: rgba(180, 83, 9, 0.08);
-  --signal-amber-border: rgba(180, 83, 9, 0.24);
-  --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: dark;
+
+  --color-paper: oklch(14% 0.04 312);
+  --color-paper-2: oklch(18.5% 0.042 312);
+  --color-paper-3: oklch(23% 0.045 312);
+  --color-ink: oklch(95% 0.014 315);
+  --color-ink-2: oklch(87% 0.018 315);
+  --color-muted: oklch(71% 0.024 315);
+  --color-rule: oklch(34% 0.05 312);
+  --color-accent: oklch(66% 0.215 40);
+  --color-accent-2: oklch(88% 0.195 115);
+  --color-accent-ink: oklch(14% 0.04 312);
+  --color-focus: oklch(88% 0.195 115);
+
+  --color-crt-r: oklch(63% 0.24 25);
+  --color-crt-g: oklch(80% 0.25 140);
+  --color-crt-b: oklch(60% 0.24 265);
+  --color-crt-c: oklch(78% 0.14 200);
+  --color-shade: oklch(8% 0.02 315);
+
+  /* Semantic Diff & Notice Wells tuned to Arcade Aubergine */
+  --diff-ctx-bg: oklch(16.5% 0.04 312);
+  --diff-ctx-text: var(--color-ink-2);
+  --diff-lineno-text: var(--color-muted);
+  --diff-add-bg: oklch(22% 0.065 135);
+  --diff-add-text: var(--color-accent-2);
+  --diff-del-bg: oklch(21% 0.075 25);
+  --diff-del-text: oklch(78% 0.19 25);
+  --diff-hunk-bg: oklch(21% 0.05 200);
+  --diff-hunk-text: var(--color-crt-c);
+
+  --font-display: 'Bungee', sans-serif;
+  --font-body: 'Chivo', ui-sans-serif, sans-serif;
+  --font-outlier: 'Silkscreen', monospace;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --radius-card: 4px;
+  --radius-pill: 0px;
+  --rule-hair: 1px;
+  --rule-bar: 2px;
+  --shadow-card: 6px 6px 0 var(--color-accent-2);
+  --dur-micro: 120ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-html,
-body {
+html {
   overflow-x: clip;
   scroll-behavior: smooth;
-  background-color: var(--bg-canvas);
-  color: var(--ink-primary);
-  caret-color: var(--accent-primary);
+  scroll-padding-block-start: 72px;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  caret-color: var(--color-accent-2);
 }
 
 body {
-  font-family: var(--font-sans), system-ui, sans-serif;
+  overflow-x: clip;
+  font-family: var(--font-body);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  line-height: 1.6;
+}
+
+h1 {
+  text-wrap: balance;
+}
+
+h2,
+h3 {
+  font-family: var(--font-body);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--font-mono);
 }
 
 ::selection {
-  background-color: var(--selection-bg);
-  color: var(--ink-primary);
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 ::-webkit-scrollbar {
@@ -64,159 +100,182 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-canvas);
+  background: var(--color-shade);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--thumb-scroll);
-  border-radius: 4px;
+  background: var(--color-rule);
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-primary);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  inset-inline-start: -9999px;
+  top: 12px;
+  z-index: 60;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  border: var(--rule-bar) solid var(--color-ink);
+  border-radius: var(--radius-card);
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow: var(--shadow-card);
+  padding: 0 16px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.skip-link:focus-visible {
+  inset-inline-start: 16px;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-.site-header {
-  border-bottom: 1px solid var(--border-subtle);
-  background-color: var(--bg-header);
+/* Hallmark Arcade Display Heading with single zero-blur RGB split */
+.arcade-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.02;
+  text-transform: uppercase;
+  text-shadow:
+    -1.5px 0 0 var(--color-crt-r),
+    1.5px 0 0 var(--color-crt-c);
 }
 
-.surface-panel {
-  background-color: var(--bg-panel);
-  color: var(--ink-primary);
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
-  box-shadow:
-    0 1px 2px var(--shadow-subtle),
-    0 6px 18px -12px var(--shadow-lift);
+.arcade-wordmark {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+  text-shadow:
+    -1px 0 0 var(--color-crt-r),
+    1px 0 0 var(--color-crt-c);
 }
 
-.surface-inset {
-  background-color: var(--bg-inset);
-  color: var(--ink-primary);
-  border: 1px solid var(--border-subtle);
-  border-radius: 6px;
+/* Silkscreen 40px+ tabular score figure */
+.arcade-figure {
+  font-family: var(--font-outlier);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
-.surface-inset-green {
-  background-color: var(--signal-green-soft);
-  color: var(--ink-primary);
-  border: 1px solid var(--signal-green-border);
-  border-radius: 6px;
-}
-
-.surface-inset-red {
-  background-color: var(--signal-red-soft);
-  color: var(--ink-primary);
-  border: 1px solid var(--signal-red-border);
-  border-radius: 6px;
-}
-
-.badge-green {
-  background-color: var(--signal-green-soft);
-  color: var(--signal-green);
-}
-
-.badge-green-outline {
-  background-color: var(--signal-green-soft);
-  color: var(--signal-green);
-  border: 1px solid var(--signal-green-border);
-}
-
-.badge-red {
-  background-color: var(--signal-red-soft);
-  color: var(--signal-red);
-}
-
-.badge-red-outline {
-  background-color: var(--signal-red-soft);
-  color: var(--signal-red);
-  border: 1px solid var(--signal-red-border);
-}
-
-.badge-amber {
-  background-color: var(--signal-amber-soft);
-  color: var(--signal-amber);
-}
-
-.badge-accent {
-  background-color: var(--accent-primary-soft);
-  color: var(--accent-primary);
-  border: 1px solid var(--accent-primary-border);
-}
-
-.alert-amber {
-  background-color: var(--signal-amber-soft);
-  border: 1px solid var(--signal-amber-border);
-  color: var(--signal-amber);
-}
-
-.alert-red {
-  background-color: var(--signal-red-soft);
-  border: 1px solid var(--signal-red-border);
-  color: var(--signal-red);
-}
-
-.btn-primary {
-  background-color: var(--ink-btn);
-  color: var(--ink-on-accent);
-}
-
-.btn-accent {
-  background-color: var(--accent-primary);
-  color: var(--ink-on-accent);
-}
-
-.btn-tactile {
+/* Hard-offset coin-op primary button */
+.arcade-btn {
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+  border: var(--rule-bar) solid var(--color-ink);
+  border-radius: var(--radius-card);
+  font-weight: 700;
+  box-shadow: var(--shadow-card);
   -webkit-tap-highlight-color: transparent;
   transition:
-    transform 150ms var(--ease-out-expo),
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease;
+    translate var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
 }
 
-.btn-tactile:active:not(:disabled) {
-  transform: scale(0.97);
+.arcade-btn:active:not(:disabled) {
+  translate: 3px 3px;
+  box-shadow: 2px 2px 0 var(--color-accent-2);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .btn-primary:hover:not(:disabled) {
-    background-color: var(--ink-btn-hover);
-    transform: translateY(-1px);
-  }
-  .btn-accent:hover:not(:disabled) {
-    background-color: var(--accent-primary-hover);
-    transform: translateY(-1px);
-  }
-  .hover-border:hover {
-    border-color: var(--border-strong);
-    transform: translateY(-1px);
-  }
-  .hover-accent:hover {
-    border-color: var(--accent-primary-border);
-    color: var(--accent-primary);
-  }
-  .hover-lift {
-    transition: transform 180ms var(--ease-out-expo), border-color 150ms ease;
-  }
-  .hover-lift:hover {
-    transform: translateY(-2px);
-    border-color: var(--border-strong);
+  .arcade-btn:hover:not(:disabled) {
+    translate: -1px -1px;
+    box-shadow: 7px 7px 0 var(--color-accent-2);
   }
 }
 
+.arcade-btn-secondary {
+  background-color: var(--color-paper-2);
+  color: var(--color-ink);
+  border: var(--rule-bar) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  font-weight: 700;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    translate var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) ease,
+    color var(--dur-micro) ease;
+}
+
+.arcade-btn-secondary:active:not(:disabled) {
+  translate: 1px 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .arcade-btn-secondary:hover:not(:disabled) {
+    border-color: var(--color-accent-2);
+    color: var(--color-accent-2);
+  }
+}
+
+.arcade-well {
+  background-color: var(--color-paper-2);
+  border: var(--rule-bar) solid var(--color-rule);
+  border-radius: var(--radius-card);
+}
+
+.arcade-cursor-row {
+  background-color: var(--color-paper-2);
+  color: var(--color-ink);
+  transition: background-color 60ms steps(1), color 60ms steps(1);
+}
+
+.arcade-cursor-row[data-active='true'] {
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .arcade-cursor-row:hover:not([data-active='true']) {
+    background-color: var(--color-paper-3);
+  }
+}
+
+/* Arcade static aperture grille + scanline overlay for screens & wells only */
+.crt {
+  position: relative;
+  isolation: isolate;
+}
+
+.crt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      color-mix(in oklab, var(--color-crt-r) 5%, transparent) 0 1px,
+      color-mix(in oklab, var(--color-crt-g) 5%, transparent) 1px 2px,
+      color-mix(in oklab, var(--color-crt-b) 5%, transparent) 2px 3px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 2px,
+      color-mix(in oklab, var(--color-shade) 18%, transparent) 2px 3px
+    );
+}
+
+.svg-node-trigger:focus-visible .svg-focus-ring {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  html,
-  body {
+  html {
     scroll-behavior: auto;
   }
-  .btn-tactile {
+  .arcade-btn,
+  .arcade-btn-secondary {
     transition: none;
   }
 }

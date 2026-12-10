@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import { CheckCircle, Warning } from '@phosphor-icons/react';
 import type { RagBaselineResult, SavantCausalAnalysis } from '@/types/chronotrace';
 
@@ -8,95 +9,125 @@ interface RagVsSavantPanelProps {
   analysis: SavantCausalAnalysis;
 }
 
-export function RagVsSavantPanel({ rag, analysis }: RagVsSavantPanelProps) {
+export const RagVsSavantPanel = memo(function RagVsSavantPanel({
+  rag,
+  analysis,
+}: RagVsSavantPanelProps) {
   const ragPct = Math.round(rag.recall * 100);
   const savantCount = analysis.causalChain.length;
 
   return (
-    <section className="surface-panel p-5 sm:p-6" aria-label="Savant vs Chunked RAG Comparison">
-      <div className="mb-4 flex flex-col gap-1 border-b border-[var(--border-subtle)] pb-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
-          Head-to-head recall: SubQ Savant 4M vs. Chunked BM25 RAG (Top-{rag.topK})
+    <section
+      aria-labelledby="rag-comparison-heading"
+      className="border-b-2 border-[var(--color-rule)]"
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-[var(--color-rule)] bg-[var(--color-paper-2)] px-4 py-4 md:px-6">
+        <h2 id="rag-comparison-heading" className="text-lg text-[var(--color-ink)]">
+          Two-player recall: SubQ Savant vs. Chunked RAG
         </h2>
-        <span className="font-mono text-xs tabular-nums text-[var(--ink-muted)]">
-          {rag.totalChunks} chunks scanned (512-token windows)
+        <span className="text-xs font-bold tabular-nums text-[var(--color-muted)]">
+          Top-<span className="font-mono">{rag.topK}</span> across{' '}
+          <span className="font-mono">{rag.totalChunks}</span> shards
         </span>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="surface-inset-green min-w-0 p-4">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--signal-green)]">
-              <CheckCircle size={17} weight="regular" className="shrink-0" aria-hidden="true" />
-              SubQ Savant 4M (1 request)
-            </span>
-            <span className="badge-green-outline rounded-[5px] px-2.5 py-0.5 text-xs font-medium tabular-nums">
-              {savantCount}/{savantCount} chain linked
-            </span>
+      {/* Hallmark Arcade Two-Player Comparison: Player 1 Acid vs Player 2 Ember */}
+      <div className="grid grid-cols-1 divide-y-2 divide-[var(--color-rule)] lg:grid-cols-2 lg:divide-x-2 lg:divide-y-0">
+        {/* Player 1: SubQ Savant 4M (Acid) */}
+        <div
+          className="flex min-w-0 flex-col border-t-4 p-4 md:p-6"
+          style={{ borderTopColor: 'var(--color-accent-2)' }}
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--color-accent-2)]">
+                <CheckCircle size={17} weight="bold" aria-hidden="true" />
+                Player 1 · SubQ Savant 4M
+              </span>
+              <div className="mt-2 flex items-baseline gap-2">
+                <span className="arcade-figure text-[40px] text-[var(--color-accent-2)]">
+                  {savantCount}/{savantCount}
+                </span>
+                <span className="text-xs font-bold text-[var(--color-ink-2)]">chain linked</span>
+              </div>
+            </div>
           </div>
-          <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
+
+          <p className="mt-3 max-w-[65ch] text-sm text-[var(--color-ink-2)]">
             {analysis.ragFailureDiagnosis}
           </p>
-          <div className="mt-3 flex flex-wrap gap-1.5">
+
+          <div className="mt-4 flex flex-wrap gap-2">
             {analysis.causalChain.map((n) => (
               <span
                 key={`savant-${n.sha}`}
-                className="rounded-[5px] border border-[var(--signal-green-border)] bg-[var(--bg-panel)] px-2.5 py-1 text-xs text-[var(--ink-primary)]"
+                className="inline-flex items-center gap-1.5 border-2 border-[var(--color-accent-2)] bg-[var(--diff-add-bg)] px-2.5 py-1 text-xs font-bold text-[var(--color-accent-2)]"
               >
-                <span className="font-mono font-medium text-[var(--signal-green)]">{n.sha}</span> (
-                {n.roleInChain})
+                <code className="font-mono">{n.sha}</code>
+                <span>{n.roleInChain}</span>
               </span>
             ))}
           </div>
         </div>
 
-        <div className="surface-inset-red min-w-0 p-4">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--signal-red)]">
-              <Warning size={17} weight="regular" className="shrink-0" aria-hidden="true" />
-              Chunked Vector / BM25 RAG
-            </span>
-            <span className="badge-red-outline rounded-[5px] px-2.5 py-0.5 text-xs font-medium tabular-nums">
-              Recall {ragPct}%
-            </span>
+        {/* Player 2: Chunked BM25 RAG (Ember / CRT-R) */}
+        <div
+          className="flex min-w-0 flex-col border-t-4 p-4 md:p-6"
+          style={{ borderTopColor: 'var(--color-accent)' }}
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--color-accent)]">
+                <Warning size={17} weight="bold" aria-hidden="true" />
+                Player 2 · Chunked RAG
+              </span>
+              <div className="mt-2 flex items-baseline gap-2">
+                <span className="arcade-figure text-[40px] text-[var(--color-accent)]">
+                  {ragPct}%
+                </span>
+                <span className="text-xs font-bold text-[var(--color-ink-2)]">recall</span>
+              </div>
+            </div>
           </div>
-          <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">{rag.explanation}</p>
+
+          <p className="mt-3 max-w-[65ch] text-sm text-[var(--color-ink-2)]">{rag.explanation}</p>
 
           {rag.missedCulpritShas.length > 0 && (
-            <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              <span className="text-xs text-[var(--ink-muted)]">Blind to:</span>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold text-[var(--color-muted)]">Blind to:</span>
               {rag.missedCulpritShas.map((sha) => (
-                <span
+                <code
                   key={`missed-${sha}`}
-                  className="rounded-[5px] border border-[var(--signal-red-border)] bg-[var(--bg-panel)] px-2.5 py-1 text-xs text-[var(--ink-primary)]"
+                  className="border-2 border-[var(--color-crt-r)] bg-[var(--diff-del-bg)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--color-crt-r)]"
                 >
-                  <span className="font-mono font-medium text-[var(--signal-red)]">{sha}</span>{' '}
-                  missed
-                </span>
+                  {sha}
+                </code>
               ))}
             </div>
           )}
 
-          <div className="mt-3 space-y-1.5 border-t border-[var(--signal-red-border)] pt-3">
-            <div className="text-xs font-medium text-[var(--ink-secondary)]">
-              Top-{rag.topK} chunks retrieved
+          <div className="mt-4 border-t border-[var(--color-rule)] pt-3">
+            <div className="mb-2 text-xs font-bold text-[var(--color-muted)]">
+              Top-{rag.topK} retrieved shards
             </div>
-            {rag.matches.slice(0, 3).map((m) => (
-              <div
-                key={m.id}
-                className="flex min-w-0 items-center justify-between gap-2 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2.5 py-1.5 text-xs"
-              >
-                <span className="min-w-0 flex-1 break-words font-mono text-[var(--ink-primary)]">
-                  {m.sourceRef}
-                </span>
-                <span className="shrink-0 tabular-nums text-[var(--ink-muted)]">
-                  score {m.score}
-                </span>
-              </div>
-            ))}
+            <div className="arcade-well divide-y divide-[var(--color-rule)]">
+              {rag.matches.slice(0, 3).map((m) => (
+                <div
+                  key={m.id}
+                  className="flex min-w-0 items-center justify-between gap-3 px-3 py-2 text-xs"
+                >
+                  <span className="min-w-0 flex-1 break-words font-mono text-[var(--color-ink)]">
+                    {m.sourceRef}
+                  </span>
+                  <span className="shrink-0 font-mono font-bold tabular-nums text-[var(--color-accent)]">
+                    {m.score}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
     </section>
   );
-}
+});

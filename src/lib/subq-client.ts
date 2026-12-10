@@ -222,7 +222,7 @@ export async function analyzeWithSavant(
           },
         },
       }),
-      signal: AbortSignal.timeout(120_000),
+      signal: AbortSignal.timeout(240_000),
     });
 
     if (!res.ok) {

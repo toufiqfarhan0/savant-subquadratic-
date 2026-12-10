@@ -1,12 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { MotionConfig } from 'motion/react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { domMax, LazyMotion, MotionConfig } from 'motion/react';
 import { isTraceRunResult, readJsonResponseSafe } from '@/lib/client-validators';
-import { ArchitectureProofSection } from './ArchitectureProofSection';
 import { CausalTimelineSvg } from './CausalTimelineSvg';
 import { FixAndFollowUpPanel } from './FixAndFollowUpPanel';
-import { HeroStage } from './HeroStage';
 import { Navbar } from './Navbar';
 import { RagVsSavantPanel } from './RagVsSavantPanel';
 import { TargetDeck, type PresetSummary } from './TargetDeck';
@@ -35,29 +33,78 @@ export function ChronoTraceApp({
   const [demoOnly, setDemoOnly] = useState<boolean>(!subqOnline);
   const [reasoningEffort, setReasoningEffort] = useState<'low' | 'high'>('low');
   const [isRunning, setIsRunning] = useState(false);
-  const [elapsedSec, setElapsedSec] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [traceResult, setTraceResult] = useState<TraceRunResult>(initialResult);
+  const [runNonce, setRunNonce] = useState(0);
+  const [liveStatus, setLiveStatus] = useState('');
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    if (!isRunning) {
-      setElapsedSec(0);
-      return;
-    }
-    const timer = setInterval(() => setElapsedSec((s) => s + 1), 1000);
-    return () => clearInterval(timer);
-  }, [isRunning]);
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
+
+  const handleSelectPreset = useCallback((id: string) => {
+    setSelectedPresetId(id);
+    setErrorMsg(null);
+  }, []);
+
+  const handleChangeSourceMode = useCallback((mode: 'preset' | 'github') => {
+    setSourceMode(mode);
+    setErrorMsg(null);
+  }, []);
+
+  const handleExportMarkdown = useCallback(() => {
+    const current = traceResult;
+    const lines = [
+      `# ChronoTrace Postmortem: ${current.analysis.incidentTitle}`,
+      `Repository: ${current.repoName}`,
+      `Execution Mode: ${current.mode}`,
+      `Packed Context: ${current.packedStats.estimatedTokens.toLocaleString()} tokens (${current.packedStats.includedCommitsCount} commits)`,
+      `Invariant Broken: ${current.analysis.invariantBroken}`,
+      '',
+      '## Root Cause Summary',
+      current.analysis.rootCauseSummary,
+      '',
+      '## Multi-Commit Causal Chain',
+      ...current.analysis.causalChain.map(
+        (node) =>
+          `${node.step}. [${node.roleInChain}] ${node.sha} (${node.file}) - ${node.title}\n   Mechanism: ${node.mechanism}\n   Why RAG missed: ${node.whyRagMissed}`,
+      ),
+      '',
+      '## RAG Baseline Comparison',
+      current.ragBaseline.explanation,
+      '',
+      '## Fix Patch',
+      '```diff',
+      current.analysis.patch.unifiedDiff,
+      '```',
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `chronotrace-${current.presetId}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [traceResult]);
 
   async function runTrace(overridePresetId?: string) {
-    if (isRunning) return;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setIsRunning(true);
     setErrorMsg(null);
+    setLiveStatus('Running SubQ Snap pre-triage and Savant 4M causal synthesis.');
     const activePreset = overridePresetId ?? selectedPresetId;
 
     try {
       const res = await fetch('/api/trace', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify(
           sourceMode === 'preset'
             ? {
@@ -79,119 +126,146 @@ export function ChronoTraceApp({
       const parsed = await readJsonResponseSafe(res);
       if (!parsed.ok) {
         setErrorMsg(parsed.error);
+        setLiveStatus(`Trace failed: ${parsed.error}`);
         return;
       }
       if (!isTraceRunResult(parsed.data)) {
         setErrorMsg('Unexpected response structure from /api/trace.');
+        setLiveStatus('Trace failed due to unexpected response structure.');
         return;
       }
 
       setTraceResult(parsed.data);
+      setRunNonce((n) => n + 1);
+      setLiveStatus(`Causal trace complete for ${parsed.data.repoName}.`);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Network error running trace.');
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      const msg = err instanceof Error ? err.message : 'Network error running trace.';
+      setErrorMsg(msg);
+      setLiveStatus(`Trace failed: ${msg}`);
     } finally {
-      setIsRunning(false);
+      if (!controller.signal.aborted) {
+        setIsRunning(false);
+      }
     }
   }
 
-  function handleHeroQuickLaunch() {
-    const el = document.getElementById('workbench');
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    void runTrace();
-  }
-
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="min-h-screen">
-        <Navbar
-          subqOnline={subqOnline}
-          demoOnly={demoOnly}
-          onToggleDemoOnly={setDemoOnly}
-          traceResult={traceResult}
-        />
+    <LazyMotion features={domMax} strict>
+      <MotionConfig reducedMotion="user">
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
 
-        <main>
-          <HeroStage onQuickLaunch={handleHeroQuickLaunch} />
+        <div className="mx-auto flex min-h-screen max-w-[1440px] flex-col border-x-2 border-[var(--color-rule)] bg-[var(--color-paper)]">
+          <Navbar
+            subqOnline={subqOnline}
+            demoOnly={demoOnly}
+            onToggleDemoOnly={setDemoOnly}
+            hasTraceResult={Boolean(traceResult)}
+            onExportMarkdown={handleExportMarkdown}
+          />
 
-          <ArchitectureProofSection />
+          <div
+            id="main-content"
+            tabIndex={-1}
+            className="grid flex-1 grid-cols-1 lg:grid-cols-[370px_minmax(0,1fr)]"
+          >
+            {/* Left Coin-Op Intake Rail */}
+            <aside className="border-b-2 border-[var(--color-rule)] bg-[var(--color-paper)] lg:sticky lg:top-[60px] lg:max-h-[calc(100dvh-60px)] lg:overflow-y-auto lg:border-b-0 lg:border-r-2">
+              <TargetDeck
+                presets={presets}
+                sourceMode={sourceMode}
+                onChangeSourceMode={handleChangeSourceMode}
+                selectedPresetId={selectedPresetId}
+                onSelectPreset={handleSelectPreset}
+                githubRepo={githubRepo}
+                onChangeGithubRepo={setGithubRepo}
+                customStackTrace={customStackTrace}
+                onChangeCustomStackTrace={setCustomStackTrace}
+                reasoningEffort={reasoningEffort}
+                onChangeReasoningEffort={setReasoningEffort}
+                isRunning={isRunning}
+                onRunTrace={() => void runTrace()}
+              />
 
-          <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 pb-12 sm:px-6">
-            <TargetDeck
-              presets={presets}
-              sourceMode={sourceMode}
-              onChangeSourceMode={setSourceMode}
-              selectedPresetId={selectedPresetId}
-              onSelectPreset={setSelectedPresetId}
-              githubRepo={githubRepo}
-              onChangeGithubRepo={setGithubRepo}
-              customStackTrace={customStackTrace}
-              onChangeCustomStackTrace={setCustomStackTrace}
-              reasoningEffort={reasoningEffort}
-              onChangeReasoningEffort={setReasoningEffort}
-              isRunning={isRunning}
-              elapsedSec={elapsedSec}
-              onRunTrace={() => void runTrace()}
-            />
-
-            {sourceMode === 'preset' && selectedPresetId !== traceResult.presetId && !isRunning && (
-              <div className="alert-amber rounded-[10px] px-4 py-2.5 text-xs">
-                Target staged: <code className="font-mono">{selectedPresetId}</code>. Click Trace causal chain above to run analysis on this repository.
+              <div className="p-4 text-xs leading-relaxed text-[var(--color-muted)] md:px-5">
+                <div>
+                  1. <span className="font-bold text-[var(--color-accent-2)]">SubQ Snap 1.3</span>{' '}
+                  pre-scores 35 diffs (<code className="font-mono">/v1/systemone</code>)
+                </div>
+                <div className="mt-1">
+                  2. <span className="font-bold text-[var(--color-accent)]">SubQ Savant 1.4</span>{' '}
+                  solves 4M context (<code className="font-mono">/v1/responses</code>)
+                </div>
               </div>
-            )}
+            </aside>
 
-            {errorMsg && (
-              <div
-                role="alert"
-                className="alert-red rounded-[10px] px-4 py-3 text-xs"
-              >
-                Trace error: {errorMsg}
-              </div>
-            )}
+            {/* Right Arcade Cabinet Screen */}
+            <main className="min-w-0 bg-[var(--color-paper)]">
+              {sourceMode === 'preset' && selectedPresetId !== traceResult.presetId && !isRunning && (
+                <div className="border-b-2 border-[var(--color-accent)] bg-[var(--color-paper-2)] px-4 py-2.5 text-xs font-bold text-[var(--color-accent)] md:px-6">
+                  Selected preset: <code className="font-mono">{selectedPresetId}</code>. Press Run
+                  causal trace to update scores.
+                </div>
+              )}
 
-            {isRunning ? (
-              <div className="space-y-4" aria-busy="true" aria-label="Running causal trace">
-                <div className="surface-panel p-5">
-                  <div className="mb-3 text-xs font-medium text-[var(--ink-secondary)]">
-                    Running SubQ Snap pre-triage and Savant 4M causal synthesis ({elapsedSec}s)...
+              {errorMsg && (
+                <div
+                  role="alert"
+                  className="border-b-2 border-[var(--color-crt-r)] bg-[var(--diff-del-bg)] px-4 py-3 text-xs font-bold text-[var(--diff-del-text)] md:px-6"
+                >
+                  Trace failed: {errorMsg}
+                </div>
+              )}
+
+              {isRunning ? (
+                <div className="divide-y-2 divide-[var(--color-rule)]" aria-busy="true">
+                  <div className="px-4 py-6 md:px-6">
+                    <div className="text-sm font-bold text-[var(--color-accent-2)]">
+                      Running SubQ Snap pre-triage and Savant 4M causal synthesis…
+                    </div>
+                    <div className="mt-4 h-44 border-2 border-[var(--color-rule)] bg-[var(--color-paper-2)]" />
                   </div>
-                  <div className="h-14 rounded-[6px] bg-[var(--bg-inset)]" />
                 </div>
-                <div className="surface-panel p-6">
-                  <div className="mb-4 h-5 w-56 rounded bg-[var(--bg-inset)]" />
-                  <div className="h-44 rounded-[6px] bg-[var(--bg-inset)]" />
-                </div>
-              </div>
-            ) : (
-              <>
-                <TokenGaugeStrip result={traceResult} />
+              ) : (
+                <>
+                  <TokenGaugeStrip result={traceResult} />
 
-                <CausalTimelineSvg
-                  key={traceResult.responseId}
-                  chain={traceResult.analysis.causalChain}
-                  snapScores={traceResult.snapScores}
-                  invariantBroken={traceResult.analysis.invariantBroken}
-                  rootCauseSummary={traceResult.analysis.rootCauseSummary}
-                />
+                  <CausalTimelineSvg
+                    key={`${traceResult.responseId}-${runNonce}`}
+                    chain={traceResult.analysis.causalChain}
+                    snapScores={traceResult.snapScores}
+                    invariantBroken={traceResult.analysis.invariantBroken}
+                    rootCauseSummary={traceResult.analysis.rootCauseSummary}
+                  />
 
-                <RagVsSavantPanel rag={traceResult.ragBaseline} analysis={traceResult.analysis} />
+                  <RagVsSavantPanel rag={traceResult.ragBaseline} analysis={traceResult.analysis} />
 
-                <FixAndFollowUpPanel
-                  key={`fix-${traceResult.responseId}`}
-                  patch={traceResult.analysis.patch}
-                  responseId={traceResult.responseId}
-                />
-              </>
-            )}
+                  <FixAndFollowUpPanel
+                    key={`fix-${traceResult.responseId}-${runNonce}`}
+                    patch={traceResult.analysis.patch}
+                    responseId={traceResult.responseId}
+                  />
+                </>
+              )}
+            </main>
           </div>
-        </main>
 
-        <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-inset)]">
-          <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <span>ChronoTrace: Repository-Scale Causal Incident Engine</span>
-            <span>Built on SubQ Savant 1.4 (4M context) and SubQ Snap 1.3</span>
+          <footer className="border-t-2 border-[var(--color-rule)] bg-[var(--color-shade)] px-4 py-4 text-xs text-[var(--color-muted)] md:px-6">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+              <span className="font-bold text-[var(--color-ink-2)]">
+                CHRONOTRACE · After-hours Repository Forensics
+              </span>
+              <span>SubQ Savant 1.4 (4M context) and SubQ Snap 1.3</span>
+            </div>
+          </footer>
+
+          <div className="sr-only" role="status" aria-live="polite">
+            {liveStatus}
           </div>
-        </footer>
-      </div>
-    </MotionConfig>
+        </div>
+      </MotionConfig>
+    </LazyMotion>
   );
 }
