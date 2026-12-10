@@ -216,7 +216,8 @@ describe('ChronoTrace UI Live-Only Behavior & Accessibility Tests', () => {
           mode: 'live-subq',
           responseId: 'resp_live_999',
           previousResponseId: 'resp_live_001',
-          answer: 'Check **dispatcher.ts** and `pool.ts`. Ignore <script>alert(1)</script> tags.',
+          answer:
+            'Check **dispatcher.ts** and ```ts\nconst ok = true;\n``` then `pool.ts`. Ignore <script>alert(1)</script> tags.',
           usage: {
             inputTokens: 120,
             cachedTokens: 3200,

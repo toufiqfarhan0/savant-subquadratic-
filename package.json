@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "license": "MIT",
   "private": true,
+  "engines": {
+    "node": ">=20"
+  },
   "description": "Repository-scale causal incident time-machine powered by SubQ Savant 4M and SubQ Snap",
   "scripts": {
     "dev": "next dev",

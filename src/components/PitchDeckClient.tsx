@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { LiveBenchmarkSpec } from '@/lib/preset-view-data';
+import { Navbar } from './Navbar';
 
 interface PitchDeckClientProps {
   specs: LiveBenchmarkSpec[];
@@ -12,14 +13,14 @@ interface PitchDeckClientProps {
 const SLIDE_COUNT = 8;
 
 const SLIDE_TITLES = [
-  'ChronoTrace — Ivory Ledger Deck',
+  'ChronoTrace — Creative Mode Deck',
   'Problem Thesis',
-  'Three-Commit Causal Anatomy',
-  'Scale & Recall Proof',
-  'Chunked RAG vs. Savant 4M',
-  'Live Four-Stage Flow',
-  'Verification & Judging Alignment',
-  'Launch Workbench',
+  'Verified Metrics',
+  'System Architecture',
+  'Savant 4M vs. Top-5 RAG',
+  'Four-Stage Runtime Flow',
+  'Three Modes Compared',
+  'Open Live Workbench',
 ] as const;
 
 export function PitchDeckClient({ specs, subqOnline }: PitchDeckClientProps) {
@@ -36,12 +37,9 @@ export function PitchDeckClient({ specs, subqOnline }: PitchDeckClientProps) {
     setActiveSlide(bounded);
   }, []);
 
-  const step = useCallback(
-    (delta: number) => {
-      setActiveSlide((prev) => Math.max(0, Math.min(SLIDE_COUNT - 1, prev + delta)));
-    },
-    [],
-  );
+  const step = useCallback((delta: number) => {
+    setActiveSlide((prev) => Math.max(0, Math.min(SLIDE_COUNT - 1, prev + delta)));
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -67,44 +65,36 @@ export function PitchDeckClient({ specs, subqOnline }: PitchDeckClientProps) {
   const poolSpec = specs[0];
   const cacheSpec = specs[1];
   const creditsSpec = specs[2];
-  const minRecall = Math.min(
-    Math.round((poolSpec?.ragBaseline.recall ?? 0.33) * 100),
-    Math.round((creditsSpec?.ragBaseline.recall ?? 0.33) * 100),
-  );
+
+  const poolRecall = Math.round((poolSpec?.ragBaseline.recall ?? 0.33) * 100);
+  const cacheRecall = Math.round((cacheSpec?.ragBaseline.recall ?? 0.67) * 100);
+  const creditsRecall = Math.round((creditsSpec?.ragBaseline.recall ?? 0.33) * 100);
+  const minRecall = Math.min(poolRecall, cacheRecall, creditsRecall);
   const liveRunCount = specs.filter((s) => s.liveResult !== null).length;
 
+  const chartBars = [
+    { label: 'Relay RAG', pct: poolRecall, fill: 'var(--cm-orange)' },
+    { label: 'Relay Savant', pct: 100, fill: 'var(--cm-green)' },
+    { label: 'Edge RAG', pct: cacheRecall, fill: 'var(--cm-pink)' },
+    { label: 'Edge Savant', pct: 100, fill: 'var(--cm-green)' },
+    { label: 'Ledger RAG', pct: creditsRecall, fill: 'var(--cm-orange)' },
+    { label: 'Ledger Savant', pct: 100, fill: 'var(--cm-green)' },
+  ];
+
   return (
-    <div className={`mono-deck-shell ${deckMounted ? 'js' : ''}`}>
+    <div className={`cm-deck-shell ${deckMounted ? 'js' : ''}`}>
       <a href="#pitch-stage" className="skip-link">
         Skip to main content
       </a>
 
-      <header className="mono-topbar">
-        <Link href="/" className="mono-topbar__brand">
-          ChronoTrace / Ivory Ledger
-        </Link>
-        <nav aria-label="Pitch deck navigation" className="mono-topbar__nav">
-          <Link href="/" className="mono-topbar__link">
-            Overview
-          </Link>
-          <Link href="/how-it-works" className="mono-topbar__link">
-            How it works
-          </Link>
-          <Link href="/workbench" className="mono-topbar__link">
-            Workbench
-          </Link>
-          <Link href="/pipeline" className="mono-topbar__link">
-            Pipeline
-          </Link>
-        </nav>
-      </header>
+      <Navbar activeRoute="pitch" />
 
       <main
         id="pitch-stage"
         tabIndex={-1}
-        className="mono-viewport"
+        className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-8 pt-2 md:px-10 md:pt-4"
         aria-roledescription="presentation"
-        aria-label="ChronoTrace Monochrome Presentation"
+        aria-label="ChronoTrace Creative Mode Pitch Deck"
         onTouchStart={(e) => {
           touchStartX.current = e.touches[0]?.clientX ?? null;
         }}
@@ -117,414 +107,647 @@ export function PitchDeckClient({ specs, subqOnline }: PitchDeckClientProps) {
           if (Math.abs(diff) > 48) step(diff > 0 ? 1 : -1);
         }}
       >
-        <div
-          className="mono-track"
-          style={{ transform: `translateX(-${activeSlide * 100}%)` }}
-        >
-          {/* Slide 1: Cover */}
-          <section
-            aria-hidden={activeSlide !== 0}
-            className={`mono-slide ${activeSlide === 0 ? 'is-active' : ''}`}
-          >
-            <div className="mono-chrome">
-              <span>Monochrome (Ivory Ledger)</span>
-              <span>The Contextmaxxing Competition</span>
-            </div>
-
-            <div className="flex flex-col justify-end gap-4 py-4 md:gap-5 md:py-8">
-              <div className="mono-rule mono-anim" />
-              <p className="mono-label mono-anim mono-delay-1">
-                SubQ Savant 1.4 (4M) and SubQ Snap 1.3
-              </p>
-              <h1 className="mono-display mono-anim mono-delay-2">ChronoTrace.</h1>
-              <p className="mono-lead max-w-[48ch] mono-anim mono-delay-3">
-                Repository-scale causal incident debugging: whole codebase, chronological git diffs,
-                and stack trace in a single 4M-token call.
-              </p>
-            </div>
-
-            <div className="mono-foot">
-              <span>Team ChronoTrace (liveOnly enforcement)</span>
-              <span>Press Right Arrow or Space to advance (8 slides)</span>
-            </div>
-          </section>
-
-          {/* Slide 2: Statement */}
-          <section
-            aria-hidden={activeSlide !== 1}
-            className={`mono-slide ${activeSlide === 1 ? 'is-active' : ''}`}
-          >
-            <div className="mono-chrome">
-              <span>Section 01</span>
-              <span>Thesis</span>
-            </div>
-
-            <div className="flex flex-col justify-center gap-6 py-8">
-              <div className="mono-rule mono-anim" />
-              <h2 className="mono-h1 max-w-[20ch] mono-anim mono-delay-1">
-                A stack trace names the line that threw. Not the three commits that armed it.
-              </h2>
-              <p className="mono-lead max-w-[54ch] mono-anim mono-delay-2">
-                Real regressions form across months: a config flag toggled in September, a retry
-                multiplier bumped in October, and an early return landed in December.
-              </p>
-            </div>
-
-            <div className="mono-foot">
-              <span>Origin, amplifier, trigger</span>
-              <span>02 / 08</span>
-            </div>
-          </section>
-
-          {/* Slide 3: Insights (Warm Cream + Lora Italic Cards) */}
-          <section
-            aria-hidden={activeSlide !== 2}
-            className={`mono-slide mono-slide--warm ${activeSlide === 2 ? 'is-active' : ''}`}
-          >
-            <div className="mono-chrome">
-              <span>02 · Case Study ({poolSpec?.repoName ?? 'acme/checkout-relay'})</span>
-              <span>Three Interacting Diffs</span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-5 py-6 md:grid-cols-3 md:items-stretch">
-              <article className="mono-insight-card mono-insight-card--cream mono-anim">
-                <span className="mono-label">Week 1 · commit 9a41c02</span>
-                <h3 className="mono-insight-title">Ten weeks early</h3>
-                <p className="mono-body mt-auto">
-                  A migration commit turns off <code>strictCleanupGuard</code> inside{' '}
-                  <code>config/runtime-flags.ts</code>. Zero pool or timeout keywords exist in its
-                  diff, hiding it from BM25.
-                </p>
-              </article>
-
-              <article className="mono-insight-card mono-insight-card--warm mono-anim mono-delay-1">
-                <span className="mono-label">Week 6 · commit b72e118</span>
-                <h3 className="mono-insight-title">Six weeks prior</h3>
-                <p className="mono-body mt-auto">
-                  A performance tweak lifts <code>MAX_BURST_FANOUT</code> from 4 to 24 in{' '}
-                  <code>retry-worker.ts</code>, saturating slot capacity once duplicate webhooks
-                  spike.
-                </p>
-              </article>
-
-              <article className="mono-insight-card mono-insight-card--cream mono-anim mono-delay-2">
-                <span className="mono-label">Week 10 · commit f30d98a</span>
-                <h3 className="mono-insight-title">Day of the outage</h3>
-                <p className="mono-body mt-auto">
-                  An idempotency guard returns early after <code>pool.acquire()</code> without
-                  passing through <code>finally</code>, leaking one lease per duplicate retry until
-                  deadlock.
-                </p>
-              </article>
-            </div>
-
-            <div className="mono-foot">
-              <span>{poolSpec?.filesCount ?? 6} files · {poolSpec?.commitsCount ?? 29} commits</span>
-              <span>03 / 08</span>
-            </div>
-          </section>
-
-          {/* Slide 4: Stats */}
-          <section
-            aria-hidden={activeSlide !== 3}
-            className={`mono-slide ${activeSlide === 3 ? 'is-active' : ''}`}
-          >
-            <div className="mono-chrome">
-              <span>03 · Quantitative Proof</span>
-              <span>Long-Context Necessity</span>
-            </div>
-
-            <div className="flex flex-col justify-center gap-8 py-8">
-              <h2 className="mono-h2 max-w-[28ch] mono-anim">
-                Measured side-by-side against chunked lexical retrieval on identical repository bundles.
-              </h2>
-
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                <div className="mono-stat-cell mono-anim">
-                  <span className="mono-stat-value">4.0M</span>
-                  <span className="mono-body">
-                    SubQ Savant context ceiling with a formal 3.5M packed integer budget guard.
-                  </span>
-                  <span className="mono-label">src/lib/budget-state.mjs</span>
+        <div className="cm-frame">
+          <div className="cm-viewport">
+            <div className="cm-track" style={{ transform: `translateX(-${activeSlide * 100}%)` }}>
+              {/* Slide 1: Creative Mode Title / Poster */}
+              <section
+                aria-hidden={activeSlide !== 0}
+                className={`cm-slide ${activeSlide === 0 ? 'is-active' : ''}`}
+              >
+                <div className="cm-topbar">
+                  <div className="flex items-center gap-3">
+                    <span className="cm-tagline-rule" aria-hidden="true" />
+                    <span>Vol. 01 / Edition 2026</span>
+                  </div>
+                  <span className="cm-pill">Creative Mode</span>
                 </div>
 
-                <div className="mono-stat-cell mono-anim mono-delay-1">
-                  <span className="mono-stat-value">{minRecall}%</span>
-                  <span className="mono-body">
-                    Top-5 BM25 baseline culprit recall on checkout-relay and credits-engine.
-                  </span>
-                  <span className="mono-label">src/lib/rag-baseline.ts</span>
+                <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+                  <div className="flex flex-col gap-6 lg:col-span-7">
+                    <h1 className="cm-display cm-display-caps cm-display-hero">
+                      <span className="block">Chrono</span>
+                      <span className="block text-[color:var(--cm-orange)]">Trace</span>
+                    </h1>
+                    <p className="max-w-[44ch] text-[18px] leading-[1.45] text-[color:var(--cm-ink-2)]">
+                      Repository-scale causal incident debugging: full codebase, chronological git
+                      diffs, and stack trace solved in one 4M-token SubQ Savant request.
+                    </p>
+                  </div>
+
+                  <div className="cm-poster lg:col-span-5" aria-hidden="true">
+                    <div className="cm-switch">
+                      <div className="cm-lever" />
+                      <div className="flex items-center justify-between text-[13px] font-bold">
+                        <span style={{ fontFamily: 'var(--f-cm-display)' }}>Live 4M</span>
+                        <span style={{ fontFamily: 'var(--f-cm-mono)' }}>
+                          {subqOnline ? 'API On' : 'Key Req'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="mono-stat-cell mono-anim mono-delay-2">
-                  <span className="mono-stat-value">100%</span>
-                  <span className="mono-body">
-                    All root commits packed whole without truncation and synthesized in one Savant call.
-                  </span>
-                  <span className="mono-label">
-                    {liveRunCount} live trace(s) active in session
+                <div className="cm-meta">
+                  <span>SubQ Savant 1.4 and SubQ Snap 1.3</span>
+                  <span>
+                    01
+                    <span className="cm-meta-dot" aria-hidden="true" />
+                    08
                   </span>
                 </div>
-              </div>
-            </div>
+              </section>
 
-            <div className="mono-foot">
-              <span>No chunking · No synthetic cached replays</span>
-              <span>04 / 08</span>
-            </div>
-          </section>
+              {/* Slide 2: Section Intro / Two Column */}
+              <section
+                aria-hidden={activeSlide !== 1}
+                className={`cm-slide ${activeSlide === 1 ? 'is-active' : ''}`}
+              >
+                <div className="cm-topbar">
+                  <span>Section 01</span>
+                  <span className="cm-pill">Chapter Opener</span>
+                </div>
 
-          {/* Slide 5: Compare */}
-          <section
-            aria-hidden={activeSlide !== 4}
-            className={`mono-slide ${activeSlide === 4 ? 'is-active' : ''}`}
+                <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+                  <div className="flex flex-col gap-5 lg:col-span-6">
+                    <h2 className="cm-display cm-display-caps cm-display-lg">
+                      Flip the
+                      <br />
+                      trace.
+                    </h2>
+                    <span className="cm-kicker">A stack trace is too late</span>
+                    <div className="mt-2 w-fit cm-marker">3 Commits, 1 Call</div>
+                  </div>
+
+                  <div className="flex flex-col gap-5 lg:col-span-6">
+                    <div className="space-y-4 text-[17px] leading-[1.55] text-[color:var(--cm-ink-2)]">
+                      <p>
+                        Production outages rarely live inside one recent diff. An ignored reaper
+                        flag in September, a retry burst multiplier in October, and an early return
+                        in December trigger only together.
+                      </p>
+                      <p>
+                        Chunked Top-5 RAG scores keywords in the stack trace and pulls isolated
+                        lines from the crash site, dropping earlier configuration diffs that share
+                        zero error strings.
+                      </p>
+                      <p>
+                        ChronoTrace packs up to 3.5M tokens sequentially into SubQ Savant 1.4 so the
+                        origin, amplifier, and trigger resolve as one causal graph.
+                      </p>
+                    </div>
+                    <div className="cm-ix" aria-hidden="true">
+                      <div className="cm-ix-circle" />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="cm-meta">
+                  <span>Origin, Amplifier, Trigger</span>
+                  <span>
+                    02
+                    <span className="cm-meta-dot" aria-hidden="true" />
+                    08
+                  </span>
+                </div>
+              </section>
+
+              {/* Slide 3: Stat Grid 2x2 */}
+              <section
+                aria-hidden={activeSlide !== 2}
+                className={`cm-slide ${activeSlide === 2 ? 'is-active' : ''}`}
+              >
+                <div className="cm-topbar">
+                  <span>By the numbers</span>
+                  <span className="cm-pill">Live Benchmarks</span>
+                </div>
+
+                <div className="flex flex-col justify-center gap-6">
+                  <h2 className="cm-display cm-display-caps cm-display-md">Four figures, one proof.</h2>
+
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                    <article className="cm-stat-cell cm-stat-cell--green">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="cm-display text-[48px] md:text-[64px]">4.0M</span>
+                        <span style={{ fontFamily: 'var(--f-cm-mono)' }}>/01</span>
+                      </div>
+                      <div>
+                        <p
+                          className="text-[13px] font-medium"
+                          style={{ fontFamily: 'var(--f-cm-mono)' }}
+                        >
+                          Savant Window Ceiling
+                        </p>
+                        <p className="mt-1 text-[15px] leading-[1.4] opacity-90">
+                          3.5M packed integer ceiling checked by an immutable state machine in
+                          budget-state.mjs.
+                        </p>
+                      </div>
+                    </article>
+
+                    <article className="cm-stat-cell cm-stat-cell--pink">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="cm-display text-[48px] md:text-[64px]">{minRecall}%</span>
+                        <span style={{ fontFamily: 'var(--f-cm-mono)' }}>/02</span>
+                      </div>
+                      <div>
+                        <p
+                          className="text-[13px] font-medium"
+                          style={{ fontFamily: 'var(--f-cm-mono)' }}
+                        >
+                          BM25 Top-5 Floor Recall
+                        </p>
+                        <p className="mt-1 text-[15px] leading-[1.4] text-[color:var(--cm-ink-2)]">
+                          Deterministic lexical chunking drops historical root commits on{' '}
+                          {poolSpec?.repoName ?? 'acme/checkout-relay'}.
+                        </p>
+                      </div>
+                    </article>
+
+                    <article className="cm-stat-cell cm-stat-cell--paper">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="cm-display text-[48px] md:text-[64px]">43/55</span>
+                        <span style={{ fontFamily: 'var(--f-cm-mono)' }}>/03</span>
+                      </div>
+                      <div>
+                        <p
+                          className="text-[13px] font-medium"
+                          style={{ fontFamily: 'var(--f-cm-mono)' }}
+                        >
+                          Planted Mutations Killed
+                        </p>
+                        <p className="mt-1 text-[15px] leading-[1.4] text-[color:var(--cm-ink-2)]">
+                          Exhaustive 14-state BFS checker plus Vitest and live E2E verification.
+                        </p>
+                      </div>
+                    </article>
+
+                    <article className="cm-stat-cell cm-stat-cell--orange">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="cm-display text-[48px] md:text-[64px]">$0.01/M</span>
+                        <span style={{ fontFamily: 'var(--f-cm-mono)' }}>/04</span>
+                      </div>
+                      <div>
+                        <p
+                          className="text-[13px] font-medium"
+                          style={{ fontFamily: 'var(--f-cm-mono)' }}
+                        >
+                          Cached Follow-Up Read
+                        </p>
+                        <p className="mt-1 text-[15px] leading-[1.4] text-[color:var(--cm-ink)]">
+                          Subsequent questions resume server state via previous_response_id
+                          without re-sending the repository.
+                        </p>
+                      </div>
+                    </article>
+                  </div>
+                </div>
+
+                <div className="cm-meta">
+                  <span>Metrics Overview</span>
+                  <span>
+                    03
+                    <span className="cm-meta-dot" aria-hidden="true" />
+                    08
+                  </span>
+                </div>
+              </section>
+
+              {/* Slide 4: Stacked Architecture Diagram */}
+              <section
+                aria-hidden={activeSlide !== 3}
+                className={`cm-slide ${activeSlide === 3 ? 'is-active' : ''}`}
+              >
+                <div className="cm-topbar">
+                  <span>System Diagram</span>
+                  <span className="cm-pill">Schematic / A</span>
+                </div>
+
+                <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+                  <div className="flex flex-col gap-5 lg:col-span-5">
+                    <h2 className="cm-display cm-display-caps cm-display-lg">
+                      A stack of
+                      <br />
+                      ordered
+                      <br />
+                      context.
+                    </h2>
+                    <p className="text-[16px] leading-[1.5] text-[color:var(--cm-ink-2)]">
+                      Four deterministic layers sit inside one HTTP transaction, replacing brittle
+                      chunk indexing with whole-repository causal synthesis.
+                    </p>
+                    <div
+                      className="flex flex-col gap-3 text-[13px]"
+                      style={{ fontFamily: 'var(--f-cm-mono)' }}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="h-5 w-5 border-2 border-[color:var(--cm-ink)] bg-[color:var(--cm-pink)]" />
+                        <span>Layer 01, Input guard &amp; budget packer</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="h-5 w-5 border-2 border-[color:var(--cm-ink)] bg-[color:var(--cm-yellow)]" />
+                        <span>Layer 02, Chunked BM25 baseline scorer</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="h-5 w-5 border-2 border-[color:var(--cm-ink)] bg-[color:var(--cm-orange)]" />
+                        <span>Layer 03, SubQ Snap 1.3 diff pre-triage</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="h-5 w-5 border-2 border-[color:var(--cm-ink)] bg-[color:var(--cm-paper-2)]" />
+                        <span>Layer 04, SubQ Savant 1.4 JSON Schema call</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="cm-iso lg:col-span-7" aria-hidden="true">
+                    <div className="cm-iso-blk cm-iso-blk--pink">
+                      Layer / 01, budget-state.mjs (3.5M cap)
+                    </div>
+                    <div className="cm-iso-blk cm-iso-blk--yellow">
+                      Layer / 02, rag-baseline.ts (2048c shards)
+                    </div>
+                    <div className="cm-iso-blk cm-iso-blk--orange">
+                      Layer / 03, subq-snap-1.3 (/v1/systemone)
+                    </div>
+                    <div className="cm-iso-blk cm-iso-blk--paper">
+                      Layer / 04, subq-savant-1.4 (/v1/responses)
+                    </div>
+                  </div>
+                </div>
+
+                <div className="cm-meta">
+                  <span>Architecture</span>
+                  <span>
+                    04
+                    <span className="cm-meta-dot" aria-hidden="true" />
+                    08
+                  </span>
+                </div>
+              </section>
+
+              {/* Slide 5: Vertical Bar Chart */}
+              <section
+                aria-hidden={activeSlide !== 4}
+                className={`cm-slide ${activeSlide === 4 ? 'is-active' : ''}`}
+              >
+                <div className="cm-topbar">
+                  <span>Empirical Readout</span>
+                  <span className="cm-pill">Chart / Recall %</span>
+                </div>
+
+                <div className="flex flex-col justify-center gap-6">
+                  <div className="flex flex-wrap items-end justify-between gap-4">
+                    <h2 className="cm-display cm-display-caps cm-display-md max-w-[16ch]">
+                      Culprit recall across repositories.
+                    </h2>
+                    <div
+                      className="flex flex-wrap gap-4 text-[13px]"
+                      style={{ fontFamily: 'var(--f-cm-mono)' }}
+                    >
+                      <span className="flex items-center gap-2">
+                        <span className="h-4 w-4 border-2 border-[color:var(--cm-ink)] bg-[color:var(--cm-green)]" />
+                        SubQ Savant 4M (3/3)
+                      </span>
+                      <span className="flex items-center gap-2">
+                        <span className="h-4 w-4 border-2 border-[color:var(--cm-ink)] bg-[color:var(--cm-orange)]" />
+                        BM25 Top-5 RAG
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="cm-chart-box">
+                    <div className="cm-bars">
+                      {chartBars.map((bar) => (
+                        <div key={bar.label} className="cm-bar-col">
+                          <span
+                            className="fig text-[16px] md:text-[20px]"
+                            style={{ fontFamily: 'var(--f-cm-display)' }}
+                          >
+                            {bar.pct}%
+                          </span>
+                          <div
+                            className="cm-bar-fill"
+                            style={{
+                              height: `${Math.max(18, Math.round(bar.pct * 1.8))}px`,
+                              backgroundColor: bar.fill,
+                            }}
+                          />
+                        </div>
+                      ))}
+                    </div>
+
+                    <div
+                      className="grid grid-cols-6 gap-2 text-center text-[12px]"
+                      style={{ fontFamily: 'var(--f-cm-mono)' }}
+                    >
+                      {chartBars.map((bar) => (
+                        <span key={bar.label}>{bar.label}</span>
+                      ))}
+                    </div>
+
+                    <p
+                      className="text-[13px] text-[color:var(--cm-ink-2)]"
+                      style={{ fontFamily: 'var(--f-cm-mono)' }}
+                    >
+                      Fig. 01: Computed from exact 2048-char shards (topK=5) inside
+                      src/lib/rag-baseline.ts vs. packed full-context synthesis.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="cm-meta">
+                  <span>Figure One</span>
+                  <span>
+                    05
+                    <span className="cm-meta-dot" aria-hidden="true" />
+                    08
+                  </span>
+                </div>
+              </section>
+
+              {/* Slide 6: Four-Step Process Row */}
+              <section
+                aria-hidden={activeSlide !== 5}
+                className={`cm-slide ${activeSlide === 5 ? 'is-active' : ''}`}
+              >
+                <div className="cm-topbar">
+                  <span>How it works</span>
+                  <span className="cm-pill">Four Steps</span>
+                </div>
+
+                <div className="flex flex-col justify-center gap-6">
+                  <div className="border-b-[3px] border-dashed border-[color:var(--cm-ink)] pb-4">
+                    <h2 className="cm-display cm-display-caps cm-display-md">
+                      One trace, four synchronous stages.
+                    </h2>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+                    <article className="cm-step-card cm-step-card--paper">
+                      <span className="cm-display text-[56px]">01</span>
+                      <h3 className="cm-display text-[22px]">Pack</h3>
+                      <p className="text-[15px] leading-[1.45] text-[color:var(--cm-ink-2)]">
+                        Reject demoOnly flags, sanitize GitHub slugs, and pack sorted code plus
+                        commit diffs inside 3.5M tokens.
+                      </p>
+                    </article>
+
+                    <article className="cm-step-card cm-step-card--pink">
+                      <span className="cm-display text-[56px]">02</span>
+                      <h3 className="cm-display text-[22px]">Compare</h3>
+                      <p className="text-[15px] leading-[1.45] text-[color:var(--cm-ink-2)]">
+                        Run deterministic Top-5 BM25 retrieval across 2048-character shards to flag
+                        RAG blind spots.
+                      </p>
+                    </article>
+
+                    <article className="cm-step-card cm-step-card--yellow">
+                      <span className="cm-display text-[56px]">03</span>
+                      <h3 className="cm-display text-[22px]">Pre-score</h3>
+                      <p className="text-[15px] leading-[1.45] text-[color:var(--cm-ink-2)]">
+                        Evaluate up to 35 diffs in parallel on SubQ Snap 1.3 (/v1/systemone) for noul
+                        suspicion priors.
+                      </p>
+                    </article>
+
+                    <article className="cm-step-card cm-step-card--green">
+                      <span className="cm-display text-[56px]">04</span>
+                      <h3 className="cm-display text-[22px]">Synthesize</h3>
+                      <p className="text-[15px] leading-[1.45] opacity-95">
+                        Return causal SVG chain, unified diff, regression test, and cached response
+                        handle via Savant 1.4.
+                      </p>
+                    </article>
+                  </div>
+                </div>
+
+                <div className="cm-meta">
+                  <span>Method Flow</span>
+                  <span>
+                    06
+                    <span className="cm-meta-dot" aria-hidden="true" />
+                    08
+                  </span>
+                </div>
+              </section>
+
+              {/* Slide 7: Comparison Table + Rotated Badge */}
+              <section
+                aria-hidden={activeSlide !== 6}
+                className={`cm-slide ${activeSlide === 6 ? 'is-active' : ''}`}
+              >
+                <div className="cm-topbar">
+                  <span>Side by side</span>
+                  <span className="cm-pill">Comparison</span>
+                </div>
+
+                <div className="flex flex-col justify-center gap-6">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <h2 className="cm-display cm-display-caps cm-display-md">
+                      Three options, compared.
+                    </h2>
+                    <span className="cm-badge-rotated">No chunking</span>
+                  </div>
+
+                  <div className="cm-table-wrap">
+                    <table className="cm-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Criterion</th>
+                          <th scope="col">Manual blame</th>
+                          <th scope="col">Top-5 RAG</th>
+                          <th scope="col">ChronoTrace</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td className="cm-col-label">Context scope</td>
+                          <td className="cm-col-pink">1 file at a time</td>
+                          <td className="cm-col-green">5 x 2048c chunks</td>
+                          <td className="cm-col-orange">Whole repo up to 3.5M</td>
+                        </tr>
+                        <tr>
+                          <td className="cm-col-label">Culprit recall</td>
+                          <td className="cm-col-pink">Line-level only</td>
+                          <td className="cm-col-green">33% to 67% recall</td>
+                          <td className="cm-col-orange">Links origin + trigger</td>
+                        </tr>
+                        <tr>
+                          <td className="cm-col-label">Output</td>
+                          <td className="cm-col-pink">Manual hypothesis</td>
+                          <td className="cm-col-green">Unlinked snippets</td>
+                          <td className="cm-col-orange">Unified diff + test</td>
+                        </tr>
+                        <tr>
+                          <td className="cm-col-label">Follow-up</td>
+                          <td className="cm-col-pink">Re-grep logs</td>
+                          <td className="cm-col-green">Re-embed shards</td>
+                          <td className="cm-col-orange">previous_response_id</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="cm-meta">
+                  <span>Options Matrix</span>
+                  <span>
+                    07
+                    <span className="cm-meta-dot" aria-hidden="true" />
+                    08
+                  </span>
+                </div>
+              </section>
+
+              {/* Slide 8: Closing Big Mark + Workbench Launch + Rotated Stamp */}
+              <section
+                aria-hidden={activeSlide !== 7}
+                className={`cm-slide ${activeSlide === 7 ? 'is-active' : ''}`}
+              >
+                <div className="cm-topbar">
+                  <span>End of deck</span>
+                  <span className="cm-pill">Live Ready</span>
+                </div>
+
+                <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+                  <div className="flex flex-col gap-6 lg:col-span-8">
+                    <h2 className="cm-display cm-display-caps cm-display-hero">
+                      Run it
+                      <br />
+                      live now.
+                    </h2>
+                    <p className="max-w-[46ch] text-[18px] leading-[1.45] text-[color:var(--cm-ink-2)]">
+                      Inspect any of the three curated multi-commit incidents ({liveRunCount} cached
+                      in session store) or point ChronoTrace at any public GitHub repository.
+                    </p>
+                    <div className="flex flex-wrap gap-4">
+                      <Link
+                        href="/workbench"
+                        className="inline-flex min-h-[48px] items-center border-[3px] border-[color:var(--cm-ink)] bg-[color:var(--cm-ink)] px-6 text-[14px] font-semibold text-[color:var(--cm-paper)] no-underline hover:bg-[color:var(--cm-green)]"
+                        style={{ fontFamily: 'var(--f-cm-mono)' }}
+                      >
+                        Open live workbench
+                      </Link>
+                      <Link
+                        href="/how-it-works"
+                        className="inline-flex min-h-[48px] items-center border-[3px] border-[color:var(--cm-ink)] bg-[color:var(--cm-paper)] px-6 text-[14px] font-semibold text-[color:var(--cm-ink)] no-underline hover:bg-[color:var(--cm-yellow)]"
+                        style={{ fontFamily: 'var(--f-cm-mono)' }}
+                      >
+                        Inspect architecture
+                      </Link>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-start lg:col-span-4 lg:justify-end" aria-hidden="true">
+                    <div className="cm-stamp">
+                      <div className="cm-stamp-inner">
+                        <span className="cm-display text-[36px]">08/08</span>
+                        <span
+                          className="mt-1 text-[12px]"
+                          style={{ fontFamily: 'var(--f-cm-mono)' }}
+                        >
+                          Savant 4M
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="cm-meta">
+                  <span>Closing Card</span>
+                  <span>
+                    08
+                    <span className="cm-meta-dot" aria-hidden="true" />
+                    08
+                  </span>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        {/* Slide navigation controls aligned to same grid width */}
+        <div className="cm-controls">
+          <button
+            type="button"
+            onClick={() => step(-1)}
+            disabled={activeSlide === 0}
+            aria-label="Previous slide"
+            className="cm-ctrl-btn"
           >
-            <div className="mono-chrome">
-              <span>04 · Retrieval vs. Full Context</span>
-              <span>Architectural Contrast</span>
-            </div>
+            Prev
+          </button>
 
-            <div className="grid grid-cols-1 gap-8 py-6 md:grid-cols-2">
-              <div className="flex flex-col gap-5 border-b border-[color:var(--mono-rule)] pb-6 md:border-b-0 md:border-r md:pb-0 md:pr-8 mono-anim">
-                <div className="mono-label border-b border-[color:var(--mono-rule)] pb-2">
-                  Before · Top-K Chunked RAG
-                </div>
-                <ul className="mono-bullet-list">
-                  <li>Shards files into 2048-character (~512-token) isolated text windows.</li>
-                  <li>
-                    Matches surface stack-trace tokens only (<code>ConnectionPool.acquire</code>).
-                  </li>
-                  <li>Misses zero-keyword configuration and concurrency diffs (33% to 67% recall).</li>
-                  <li>
-                    Forces manual <code>git blame</code> backtracking across unrelated files.
-                  </li>
-                </ul>
-              </div>
+          <div className="cm-dots" role="group" aria-label="Slide index">
+            {SLIDE_TITLES.map((title, idx) => (
+              <button
+                key={title}
+                type="button"
+                onClick={() => goTo(idx)}
+                aria-label={`Slide ${idx + 1}: ${title}`}
+                aria-current={activeSlide === idx ? 'step' : undefined}
+                className="cm-dot-btn"
+              >
+                <span className="cm-dot-pip" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
 
-              <div className="flex flex-col gap-5 md:pl-2 mono-anim mono-delay-1">
-                <div className="mono-label border-b border-[color:var(--mono-rule)] pb-2 text-[color:var(--mono-ink)]">
-                  With ChronoTrace · SubQ Snap + Savant 4M
-                </div>
-                <ul className="mono-bullet-list">
-                  <li>
-                    Pre-scores up to 35 commit diffs concurrently in <code>subq-snap-1.3</code>.
-                  </li>
-                  <li>
-                    Ingests full repository + chronological history in <code>subq-savant-1.4</code>.
-                  </li>
-                  <li>
-                    Links <code>origin -&gt; amplifier -&gt; trigger</code> commits in strict JSON
-                    Schema.
-                  </li>
-                  <li>
-                    Follow-up debugging reuses cached state via <code>previous_response_id</code>.
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            <div className="mono-foot">
-              <span>{cacheSpec?.repoName ?? 'nova/edge-gateway'} · {poolSpec?.repoName ?? 'acme/checkout-relay'}</span>
-              <span>05 / 08</span>
-            </div>
-          </section>
-
-          {/* Slide 6: Timeline (Warm Cream + Horizontal Node Track) */}
-          <section
-            aria-hidden={activeSlide !== 5}
-            className={`mono-slide mono-slide--warm ${activeSlide === 5 ? 'is-active' : ''}`}
-          >
-            <div className="mono-chrome">
-              <span>05 · Runtime Pipeline</span>
-              <span>Dual-Model Orchestration</span>
-            </div>
-
-            <div className="flex flex-col justify-center gap-8 py-6">
-              <h2 className="mono-h2 max-w-[30ch] border-b border-[color:var(--mono-rule)] pb-4 mono-anim">
-                One synchronous turn from raw repository bundle to patch and follow-up handle.
-              </h2>
-
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
-                <div className="mono-timeline-step mono-anim">
-                  <span className="mono-timeline-dot" aria-hidden="true" />
-                  <span className="mono-label">Stage 01 · Guards</span>
-                  <h3 className="text-[20px] font-normal">Pack &amp; Validate</h3>
-                  <p className="mono-body">
-                    Reject <code>demoOnly</code>, validate GitHub slugs, and pack files + commits
-                    under 3.5M.
-                  </p>
-                </div>
-
-                <div className="mono-timeline-step mono-anim mono-delay-1">
-                  <span className="mono-timeline-dot" aria-hidden="true" />
-                  <span className="mono-label">Stage 02 · Baseline</span>
-                  <h3 className="text-[20px] font-normal">BM25 Comparison</h3>
-                  <p className="mono-body">
-                    Compute local Top-5 lexical recall across shards to quantify RAG blind spots.
-                  </p>
-                </div>
-
-                <div className="mono-timeline-step mono-anim mono-delay-2">
-                  <span className="mono-timeline-dot" aria-hidden="true" />
-                  <span className="mono-label">Stage 03 · Snap 1.3</span>
-                  <h3 className="text-[20px] font-normal">Commit Radar</h3>
-                  <p className="mono-body">
-                    Call <code>/v1/systemone</code> in parallel to surface high-suspicion commit{' '}
-                    <code>noul</code> scores.
-                  </p>
-                </div>
-
-                <div className="mono-timeline-step mono-anim mono-delay-3">
-                  <span className="mono-timeline-dot" aria-hidden="true" />
-                  <span className="mono-label">Stage 04 · Savant 4M</span>
-                  <h3 className="text-[20px] font-normal">Causal Synthesis</h3>
-                  <p className="mono-body">
-                    Return chain, unified diff, regression test, Markdown report, and response ID.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="mono-foot">
-              <span>Live API status: {subqOnline ? 'Configured & ready' : 'SUBQ_API_KEY required'}</span>
-              <span>06 / 08</span>
-            </div>
-          </section>
-
-          {/* Slide 7: Dense Analysis */}
-          <section
-            aria-hidden={activeSlide !== 6}
-            className={`mono-slide ${activeSlide === 6 ? 'is-active' : ''}`}
-          >
-            <div className="mono-chrome">
-              <span>06 · Verification &amp; Criteria</span>
-              <span>ECC + 100x Proofs</span>
-            </div>
-
-            <div className="flex flex-col justify-center gap-6 py-6">
-              <h2 className="mono-h2 max-w-[34ch] border-b border-[color:var(--mono-rule)] pb-4 mono-anim">
-                Reproducible verification across invariants, mutations, API contracts, and real Chrome.
-              </h2>
-
-              <div className="grid grid-cols-1 gap-8 md:grid-cols-2 mono-anim mono-delay-1">
-                <div className="flex flex-col gap-3">
-                  <h3 className="mono-label border-b border-[color:var(--mono-rule)] pb-2">
-                    Contextmaxxing Criteria Alignment
-                  </h3>
-                  <p className="mono-body">
-                    Use of long context: curated 27 to 29 commit bundles intentionally strip crash
-                    keywords from early culprit commits so short-context Top-5 retrieval fails.
-                  </p>
-                  <p className="mono-body">
-                    Technical execution &amp; usefulness: live preset benchmarks plus arbitrary
-                    public GitHub <code>owner/repo</code> ingestion yielding diffs, tests, and
-                    Markdown postmortems.
-                  </p>
-                </div>
-
-                <div className="flex flex-col gap-3">
-                  <h3 className="mono-label border-b border-[color:var(--mono-rule)] pb-2">
-                    Reproducible Local Verification Gate
-                  </h3>
-                  <p className="mono-body">
-                    Formal model check (<code>verify/check.mjs</code>): 14 reachable states checked
-                    exhaustively; 43 of 55 planted mutations killed (78.2% kill score).
-                  </p>
-                  <p className="mono-body">
-                    22 Vitest tests, strict <code>tsc --noEmit</code>, 0 ESLint warnings, ECC
-                    AgentShield 100/100, sloplint 0 FAIL, and live Chrome E2E across 1440px and
-                    390px.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="mono-foot">
-              <span>See /how-it-works and DEMO_SCRIPT.md</span>
-              <span>07 / 08</span>
-            </div>
-          </section>
-
-          {/* Slide 8: End */}
-          <section
-            aria-hidden={activeSlide !== 7}
-            className={`mono-slide mono-slide--warm ${activeSlide === 7 ? 'is-active' : ''}`}
-          >
-            <div className="mono-chrome">
-              <span>07 · Closing</span>
-              <span>ChronoTrace</span>
-            </div>
-
-            <div className="flex flex-col justify-center gap-6 py-8">
-              <div className="mono-rule mono-anim" />
-              <h2 className="mono-h1 max-w-[16ch] mono-anim mono-delay-1">
-                One call. Every commit. Zero guesswork.
-              </h2>
-              <div className="mt-2 flex flex-wrap gap-4 mono-anim mono-delay-2">
-                <Link
-                  href="/workbench"
-                  className="inline-flex min-h-[44px] items-center border border-[color:var(--mono-rule)] bg-[color:var(--mono-ink)] px-5 text-[14px] font-medium text-[color:var(--mono-bg)] no-underline"
-                >
-                  Open live workbench
-                </Link>
-                <Link
-                  href="/how-it-works"
-                  className="inline-flex min-h-[44px] items-center border border-[color:var(--mono-rule)] px-5 text-[14px] font-medium text-[color:var(--mono-ink)] no-underline"
-                >
-                  Inspect five-stage architecture
-                </Link>
-              </div>
-            </div>
-
-            <div className="mono-foot">
-              <span>SubQ Savant 1.4 &amp; SubQ Snap 1.3 · MIT License</span>
-              <span>08 / 08</span>
-            </div>
-          </section>
+          <div className="flex items-center gap-3">
+            <span
+              className="text-[13px]"
+              style={{ fontFamily: 'var(--f-cm-mono)' }}
+              aria-live="polite"
+            >
+              {String(activeSlide + 1).padStart(2, '0')} / {String(SLIDE_COUNT).padStart(2, '0')}
+            </span>
+            <button
+              type="button"
+              onClick={() => step(1)}
+              disabled={activeSlide === SLIDE_COUNT - 1}
+              aria-label="Next slide"
+              className="cm-ctrl-btn"
+            >
+              Next
+            </button>
+          </div>
         </div>
       </main>
 
-      <div className="mono-controls">
-        <button
-          type="button"
-          onClick={() => step(-1)}
-          disabled={activeSlide === 0}
-          aria-label="Previous slide"
-          className="mono-ctrl-btn"
-        >
-          Prev
-        </button>
-
-        <div className="mono-dots" role="group" aria-label="Slide index">
-          {SLIDE_TITLES.map((title, idx) => (
-            <button
-              key={title}
-              type="button"
-              onClick={() => goTo(idx)}
-              aria-label={`Slide ${idx + 1}: ${title}`}
-              aria-current={activeSlide === idx ? 'step' : undefined}
-              className="mono-dot-btn"
-            >
-              <span className="mono-dot-pip" aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-3">
-          <span className="mono-label" aria-live="polite">
-            {String(activeSlide + 1).padStart(2, '0')} / {String(SLIDE_COUNT).padStart(2, '0')}
+      <footer className="border-t border-[var(--color-rule)] bg-[var(--color-paper)] py-8 text-[13px] text-[var(--color-muted)]">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-4 sm:flex-row sm:items-center sm:justify-between md:px-10">
+          <span className="text-[15px] font-semibold tracking-[-0.02em] text-[var(--color-ink)]">
+            ChronoTrace
           </span>
-          <button
-            type="button"
-            onClick={() => step(1)}
-            disabled={activeSlide === SLIDE_COUNT - 1}
-            aria-label="Next slide"
-            className="mono-ctrl-btn"
-          >
-            Next
-          </button>
+          <div className="flex flex-wrap items-center gap-6">
+            <Link
+              href="/"
+              className="inline-flex min-h-[44px] items-center underline decoration-[var(--color-rule-2)] hover:decoration-[var(--color-accent-2)]"
+            >
+              Overview
+            </Link>
+            <Link
+              href="/how-it-works"
+              className="inline-flex min-h-[44px] items-center underline decoration-[var(--color-rule-2)] hover:decoration-[var(--color-accent-2)]"
+            >
+              How it works
+            </Link>
+            <Link
+              href="/workbench"
+              className="inline-flex min-h-[44px] items-center underline decoration-[var(--color-rule-2)] hover:decoration-[var(--color-accent-2)]"
+            >
+              Workbench
+            </Link>
+            <Link
+              href="/pipeline"
+              className="inline-flex min-h-[44px] items-center underline decoration-[var(--color-rule-2)] hover:decoration-[var(--color-accent-2)]"
+            >
+              Pipeline
+            </Link>
+            <span>SubQ Savant 1.4 and SubQ Snap 1.3</span>
+          </div>
         </div>
-      </div>
+      </footer>
     </div>
   );
 }

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { askSavantFollowUp, getSubqConfig } from '@/lib/subq-client';
 
+export const maxDuration = 300;
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

@@ -5,10 +5,12 @@
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/Contextmaxxing-Best%20Coding%20App%20(%245K)%20%2B%20Grand%20Prize%20(%2420K)-F06A3D?style=for-the-badge&labelColor=231F1D" alt="The Contextmaxxing Competition Track: Best Coding Application and Grand Prize">
   <img src="https://img.shields.io/badge/SubQ%20Savant%201.4-4M%20Context%20Window-C85B3C?style=for-the-badge&labelColor=231F1D" alt="SubQ Savant 1.4 4M Context Window">
   <img src="https://img.shields.io/badge/SubQ%20Snap%201.3-Commit%20Pre--Triage-231F1D?style=for-the-badge&labelColor=57534E" alt="SubQ Snap 1.3 Commit Pre-Triage">
   <img src="https://img.shields.io/badge/Execution-Strict%20Live%20SubQ%20API-2E7D32?style=for-the-badge&labelColor=231F1D" alt="Strict Live SubQ API Only">
   <a href="#judge-the-gate-in-90-seconds"><img src="https://img.shields.io/badge/100x%20verify-14%20states%20exhaustive-1D4ED8?style=for-the-badge&labelColor=231F1D" alt="14 states exhaustive check holds"></a>
+  <a href="#deploy-to-vercel-free-hobby-plan"><img src="https://img.shields.io/badge/Vercel-Hobby%20300s%20Ready-000000?style=for-the-badge&logo=vercel&logoColor=white&labelColor=231F1D" alt="Vercel Free Hobby Deploy Ready"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FAF8F5?style=for-the-badge&labelColor=231F1D" alt="MIT license"></a>
 </p>
 
@@ -17,8 +19,10 @@
   &nbsp;·&nbsp; <a href="#live-screens-and-forensic-workflow">Live screens</a>
   &nbsp;·&nbsp; <a href="#by-the-numbers">By the numbers</a>
   &nbsp;·&nbsp; <a href="#judge-the-gate-in-90-seconds">Judge in 90s</a>
+  &nbsp;·&nbsp; <a href="#primary-track-and-category-fit">Track fit</a>
   &nbsp;·&nbsp; <a href="#how-it-works">How it works</a>
   &nbsp;·&nbsp; <a href="#quick-start">Run it</a>
+  &nbsp;·&nbsp; <a href="#deploy-to-vercel-free-hobby-plan">Deploy Vercel</a>
   &nbsp;·&nbsp; <a href="#http-api-and-routes">API &amp; routes</a>
   &nbsp;·&nbsp; <a href="./DEMO_SCRIPT.md">Demo script</a>
   &nbsp;·&nbsp; <a href="./PITCH_DECK.md">Pitch deck</a>
@@ -34,13 +38,15 @@ Vector and BM25 RAG retrieve Top-K chunks sharing keywords with the failing stac
 
 ChronoTrace packs the full codebase, complete chronological commit diffs, and the stack trace into one 4M-token SubQ Savant request (`subq-savant-1.4` pre-scored by `subq-snap-1.3`). Each trace returns a verified `origin -> amplifier -> trigger` commit chain, a minimal unified patch, a regression test, and stateful follow-up debugging over `previous_response_id`. Built for The Contextmaxxing Competition with strict live SubQ API execution and zero cached fakes.
 
-Local Workbench: [`/workbench`](http://127.0.0.1:3000/workbench) · How It Works: [`/how-it-works`](http://127.0.0.1:3000/how-it-works) · Pipeline & Benchmarks: [`/pipeline`](http://127.0.0.1:3000/pipeline) · Monochrome Pitch Deck: [`/pitch`](http://127.0.0.1:3000/pitch) · Demo Runbook: [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md) · Pitch Deck Notes: [`PITCH_DECK.md`](PITCH_DECK.md) · API Health: [`/api/health`](http://127.0.0.1:3000/api/health). Clone this repository and follow [Quick start](#quick-start) to run live traces with your key from [console.subq.ai](https://console.subq.ai).
+Local Workbench: [`/workbench`](http://127.0.0.1:3000/workbench) · How It Works: [`/how-it-works`](http://127.0.0.1:3000/how-it-works) · Pipeline & Benchmarks: [`/pipeline`](http://127.0.0.1:3000/pipeline) · Creative Mode Pitch Deck: [`/pitch`](http://127.0.0.1:3000/pitch) · Demo Runbook: [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md) · Pitch Deck Notes: [`PITCH_DECK.md`](PITCH_DECK.md) · API Health: [`/api/health`](http://127.0.0.1:3000/api/health). Clone this repository and follow [Quick start](#quick-start) to run live traces with your key from [console.subq.ai](https://console.subq.ai).
 
 ## Table of contents
 
 - [What it is](#what-it-is)
+- [Primary track and category fit](#primary-track-and-category-fit)
 - [Why chunked RAG misses these bugs](#why-chunked-rag-misses-these-bugs)
 - [Live screens and forensic workflow](#live-screens-and-forensic-workflow)
+- [How anyone can use it](#how-anyone-can-use-it)
 - [What it does](#what-it-does)
 - [How ChronoTrace uses SubQ Savant and Snap](#how-chronotrace-uses-subq-savant-and-snap)
 - [Built with](#built-with)
@@ -58,6 +64,7 @@ Local Workbench: [`/workbench`](http://127.0.0.1:3000/workbench) · How It Works
 - [HTTP API and routes](#http-api-and-routes)
 - [Curated benchmark repositories](#curated-benchmark-repositories)
 - [Configuration](#configuration)
+- [Deploy to Vercel (Free Hobby Plan)](#deploy-to-vercel-free-hobby-plan)
 - [Repository layout](#repository-layout)
 
 ## What it is
@@ -66,8 +73,19 @@ ChronoTrace treats postmortem debugging as a single-call long-context graph prob
 
 - **Commits packed whole, not shredded:** [`packContext`](src/lib/repo-packer.ts#L20-L128) packs sorted source files and chronological commit diffs through [`budget-state.mjs`](src/lib/budget-state.mjs#L1-L42). It guarantees packed bundles stay within a `3.5M`-token cap inside Savant's `4,000,000`-token window.
 - **Two SubQ models working together:** [`scoreCommitsWithSnap`](src/lib/subq-client.ts#L126-L240) pre-scores up to `35` commits in parallel via `subq-snap-1.3` (`POST /v1/systemone`). [`analyzeWithSavant`](src/lib/subq-client.ts#L242-L349) then synthesizes the codebase, diffs, stack trace, and Snap scores in one JSON Schema call to `subq-savant-1.4` (`POST /v1/responses`).
-- **Empirical RAG comparator:** [`runRagBaseline`](src/lib/rag-baseline.ts#L60-L150) shards the exact same bundle into deterministic `2048`-character (`~512`-token) Okapi BM25 chunks (`topK = 5`). Every run compares Savant directly against chunked retrieval recall (`33%` to `67%`).
+- **Empirical RAG comparator:** [`runRagBaseline`](src/lib/rag-baseline.ts#L63-L150) shards the exact same bundle into deterministic `2048`-character (`~512`-token) Okapi BM25 chunks (`topK = 5`). Every run compares Savant directly against chunked retrieval recall (`33%` to `67%`).
 - **Strict `live-subq` enforcement:** `demoOnly: true` payloads (`400`), `replay_*` IDs (`400`), and missing `SUBQ_API_KEY` configs (`503`) fail explicitly rather than falling back to canned responses.
+
+## Primary track and category fit
+
+Per Section 7 of The Contextmaxxing Competition Official Rules, category prizes are judged within each category and **each entry is considered for every category it fits**:
+
+| Track | Prize | Fit in ChronoTrace |
+| --- | --- | --- |
+| **Best Coding Application** *(Primary Track)* | `$5,000` (`$2,500` cash + `$2,500` credits) | Pushes repository-scale coding: packs whole codebases + chronological git commit histories (`budget-state.mjs` `3.5M` cap inside Savant's `4M` window) to synthesize `Origin -> Amplifier -> Trigger` root causes, unified diffs, and regression tests. |
+| **Grand Prize** *(Overall)* | `$20,000` (`$10,000` cash + `$10,000` credits) | End-to-end live-only product with empirical Top-5 BM25 RAG recall proof (`33%`–`67%`), exhaustive 14-state formal verification, `78.2%` mutation kill suite, `100/100` AgentShield security audit, and 5 SSR routes. |
+| **Best Agent Workflow** *(Secondary)* | `$5,000` (`$2,500` cash + `$2,500` credits) | Dual-model orchestration: bounded parallel `subq-snap-1.3` commit pre-triage (`/v1/systemone`) feeding single-shot `subq-savant-1.4` structured synthesis (`/v1/responses`) plus stateful `previous_response_id` follow-up chaining. |
+| **Most Viral** *(Launch Post)* | `$5,000` (`$2,500` cash + `$2,500` credits) | Judged on launch post clarity, live demo video/screenshots on X (`@subquadratic`, `#BuiltWithSavant`, `#contest`), and engagement through Dec 18, 2026. |
 
 ## Why chunked RAG misses these bugs
 
@@ -104,9 +122,9 @@ The older two commits mention zero crash symbols from `TimeoutError: ConnectionA
 <summary><b>More live Chrome captures: Landing desk, Sticky run, Groove switcher, Dark scale, Snap radar, and Mobile (390×844)</b></summary>
 <br>
 
-| How It Works Architecture (`/how-it-works`) | Monochrome Pitch Deck (`/pitch`) |
+| How It Works Architecture (`/how-it-works`) | Creative Mode Pitch Deck (`/pitch`) |
 | :---: | :---: |
-| ![ChronoTrace How It Works Architecture Guide](assets/chronotrace-how-it-works.png) | ![Monochrome Ivory Ledger Pitch Deck](assets/chronotrace-pitch-monochrome.png) |
+| ![ChronoTrace How It Works Architecture Guide](assets/chronotrace-how-it-works.png) | ![Creative Mode Pitch Deck](assets/chronotrace-pitch-creative-mode.png) |
 
 | SubQ Snap Suspicion Radar (`/v1/systemone`) | Dark Ink Context Scale (`#scale`) |
 | :---: | :---: |
@@ -121,6 +139,13 @@ The older two commits mention zero crash symbols from `TimeoutError: ConnectionA
 | ![ChronoTrace Landing Mobile View](assets/chronotrace-mobile-home.png) | ![ChronoTrace Workbench Mobile View](assets/chronotrace-mobile-workbench.png) |
 
 </details>
+
+## How anyone can use it
+
+ChronoTrace gives reviewers **two fast ways to evaluate live `subq-savant-1.4` + `subq-snap-1.3` tracing** inside [`/workbench`](http://127.0.0.1:3000/workbench):
+
+1. **Test immediately on 3 curated multi-commit incident repositories (`acme/checkout-relay`, `nova/edge-gateway`, `pulse/credits-engine`):** Open `/workbench`, choose an effort level (`Low`, `High`, or `Max`), pick any incident preset, and click **Run causal trace** — ChronoTrace packs all source files and `27–29` chronological commits, computes live Top-5 BM25 RAG recall side by side, scores diffs on `subq-snap-1.3`, and synthesizes the `Origin -> Amplifier -> Trigger` chain, unified diff, and regression test via `subq-savant-1.4`.
+2. **Trace any live public GitHub repository (`owner/repo`):** Switch to the **Public GitHub** tab, paste any `owner/repo` slug (e.g. `vercel/next.js` or a smaller TS/Node repo) plus your failing stack trace, and click **Ingest and trace** — ChronoTrace fetches files (`max 45` default, `150 KB` cap) and chronological commit diffs live via GitHub REST and feeds the unified bundle into the same Snap + Savant pipeline, followed by live follow-up questions over `previous_response_id`.
 
 ## What it does
 
@@ -199,7 +224,7 @@ For hot-reload development, run `npm run dev` and open `http://localhost:3000`.
 | --- | --- |
 | `http://127.0.0.1:3000/` | Editorial desk view, sticky 3-step run (`#how-it-traces`), groove benchmark switcher (`#deliverables`), and folded-envelope CTA (`#scale`) |
 | `http://127.0.0.1:3000/how-it-works` | Multi-section architectural guide: multi-commit failure anatomy, 5-stage live pipeline, formal invariants, and Contextmaxxing judging alignment |
-| `http://127.0.0.1:3000/pitch` | 8-slide Monochrome (Ivory Ledger) interactive pitch deck with keyboard and touch slide controls |
+| `http://127.0.0.1:3000/pitch` | 8-slide Creative Mode interactive pitch deck matching the shared page background, Navbar, and Footer |
 | `http://127.0.0.1:3000/workbench` | Interactive live forensic workbench: repo intake, Snap suspicion bars, SVG causal timeline, Savant vs. BM25 RAG panel, fix patch, follow-up thread, and Markdown export |
 | `http://127.0.0.1:3000/pipeline` | Three-stage SubQ pipeline breakdown alongside recorded live runs and BM25 recall comparison table |
 | `http://127.0.0.1:3000/api/health` | JSON health check confirming `liveOnly: true` and `subqConfigured` boolean |
@@ -215,7 +240,7 @@ ChronoTrace verifies state invariants, API contracts, security boundaries, and b
 <td align="center" width="25%"><h2>4M / 3.5M</h2>SubQ Savant window &amp; single-call pack cap with formal overflow guards<br><sub><code>budget-state.mjs</code> · integer exact</sub></td>
 <td align="center" width="25%"><h2>33%–67%</h2>Top-5 chunked BM25 recall across benchmarks vs. full Savant chain<br><sub><code>rag-baseline.ts</code> · deterministic</sub></td>
 <td align="center" width="25%"><h2>14 / 43 of 55</h2>exhaustive model states hold &amp; planted mutations killed (<code>78.2%</code>)<br><sub><code>verify/check.mjs</code> · <code>100x verify</code></sub></td>
-<td align="center" width="25%"><h2>22 + E2E</h2><code>vitest</code> unit specs, <code>tsc --noEmit</code>, ESLint (<code>0</code> warnings), AgentShield <code>100/100</code> &amp; Chrome E2E<br><sub><code>0</code> broken across 6 viewports</sub></td>
+<td align="center" width="25%"><h2>22 + E2E</h2><code>vitest</code> unit specs, <code>tsc --noEmit</code>, ESLint (<code>0</code> errors), <code>100x shots</code> &amp; Chrome E2E<br><sub><code>0</code> broken across 6 viewports</sub></td>
 </tr>
 </table>
 
@@ -225,11 +250,11 @@ Reproduce every static, unit, security, and formal invariant check locally (plus
 
 | Check | What it proves | Command |
 | --- | --- | --- |
-| **Strict Types & Lint** | Strict TypeScript (`noUncheckedIndexedAccess`), `0` ESLint warnings or errors | `npm run typecheck && npm run lint` |
+| **Strict Types & Lint** | Strict TypeScript (`noUncheckedIndexedAccess`), `0` ESLint errors (`1` non-blocking `@next/next/no-page-custom-font` warning on Google Fonts in `layout.tsx`) | `npm run typecheck && npm run lint` |
 | **Unit & UI Contracts** | `4` Vitest files (`22` specs): packer, RAG recall proof, parsers, store eviction, API guards, React UI | `npm test` |
 | **Formal Model Check** | Exhaustive 14-state BFS checking 3 safety invariants + 1 liveness property on token budget | `node verify/check.mjs` |
 | **Mutation Suite & Ledger** | `0` uncovered files (`100x verify gaps`) and `43/55` planted mutations killed in `budget-state.mjs` | `npx 100x verify status && npx 100x verify gaps` |
-| **Security Audit (ECC)** | AgentShield static scan on `src/` (`Grade A`, `100/100`, `0` findings) | `npx --yes ecc-agentshield scan --path src` |
+| **Security Scan (ECC)** | AgentShield config hygiene scan on `src/` (`Grade A`, `100/100`, `0` exposed secrets or agent findings) | `npx --yes ecc-agentshield scan --path src` |
 | **Live End-to-End API + SSR** | Against running `:3000`: SSR checks, negative `demoOnly`/`replay_*`/SSRF guards, real Snap + Savant call, chained `previous_response_id` (`cachedTokens=3456` measured), and `/pipeline` SSR persistence | `node verify/live-e2e.mjs` |
 | **Responsive Matrix** | Playwright sweep across 6 desktop/tablet/mobile viewports (`broken: 0` on `/` and `broken: 0, weak: 0` on `/workbench`) | `npx 100x shots http://localhost:3000/workbench` |
 
@@ -312,7 +337,7 @@ sequenceDiagram
 | **Strict SubQ response & cost parser** | Rejects `status === 'failed'`, validates fields without unsafe casts, computes cost breakdown | [`subq-parsers.ts` L23–L254](src/lib/subq-parsers.ts#L23-L254) |
 | **Chunked BM25 RAG comparator** | Deterministic `2048`-char sharding, Okapi BM25 (`k1=1.5`, `b=0.75`), exact culprit recall calculation | [`rag-baseline.ts` L13–L150](src/lib/rag-baseline.ts#L13-L150) |
 | **Safe public GitHub ingestion** | Regex slug check, path traversal guard, binary skip, `150 KB` cap, code-first prioritization | [`github-fetcher.ts` L3–L298](src/lib/github-fetcher.ts#L3-L298) |
-| **Live-only API guards** | Rejects `demoOnly: true`, `replay_*` IDs, oversized payloads (`400`), enforces `SUBQ_API_KEY` (`503`) | [`trace/route.ts` L14–L132](src/app/api/trace/route.ts#L14-L132) · [`followup/route.ts` L8–L66](src/app/api/followup/route.ts#L8-L66) · [`health/route.ts` L6–L17](src/app/api/health/route.ts#L6-L17) |
+| **Live-only API guards** | Rejects `demoOnly: true`, `replay_*` IDs, oversized payloads (`400`), `maxDuration = 300` for Vercel, enforces `SUBQ_API_KEY` (`503`) | [`trace/route.ts` L16–L134](src/app/api/trace/route.ts#L16-L134) · [`followup/route.ts` L10–L68](src/app/api/followup/route.ts#L10-L68) · [`health/route.ts` L6–L17](src/app/api/health/route.ts#L6-L17) |
 | **Live LRU store & view specs** | Ephemeral `24`-entry live trace cache and server-side benchmark presenter | [`live-run-store.ts` L1–L42](src/lib/live-run-store.ts#L1-L42) · [`preset-view-data.ts` L1–L78](src/lib/preset-view-data.ts#L1-L78) |
 
 ## HTTP API and routes
@@ -343,6 +368,21 @@ Copy [`.env.example`](.env.example) to `.env.local`. `.env.local` is gitignored 
 | `GITHUB_TOKEN` | *(optional)* | Increases public GitHub API rate limits during live `Public GitHub` traces |
 | `CHRONOTRACE_URL` | `http://127.0.0.1:3000` | Target base URL used when running `node verify/live-e2e.mjs` |
 
+## Deploy to Vercel (Free Hobby Plan)
+
+ChronoTrace runs natively on **Vercel Hobby (`$0/month`)**. Because Fluid Compute provides a **`300s` default execution window** on Node.js functions (also explicitly pinned via `export const maxDuration = 300` in [`trace/route.ts`](src/app/api/trace/route.ts#L10) and [`followup/route.ts`](src/app/api/followup/route.ts#L4)), long `subq-savant-1.4` single-shot traces (`13s`–`143s` measured live, `240s` API timeout) complete cleanly without `504` gateway timeouts.
+
+1. Push your branch to GitHub (never commit `.env.local`).
+2. Open [vercel.com](https://vercel.com) -> **Add New Project** -> import your public GitHub repository (`toufiqfarhan0/savant-subquadratic-`).
+3. Keep the default Next.js preset (`npm run build`, Node.js `>=20`).
+4. Add Environment Variables under **Project Settings -> Environment Variables**:
+   - `SUBQ_API_KEY` = your key from [console.subq.ai](https://console.subq.ai)
+   - `SUBQ_BASE_URL` = `https://api.subq.ai/v1` *(optional)*
+   - `GITHUB_TOKEN` = *(optional, recommended for public deployments so `Public GitHub` tab traces avoid GitHub's `60 req/hr` anonymous rate limit)*
+5. Click **Deploy** *(or deploy from your terminal with `npx vercel@latest --prod`)*.
+
+> **Serverless state note:** [`live-run-store.ts`](src/lib/live-run-store.ts) keeps recorded runs in per-instance memory (`MAX_STORED_RUNS = 24`), so `/pipeline` SSR history resets on serverless cold starts. All `/workbench` live traces, diffs, regression tests, and `previous_response_id` follow-ups work independently per request. Set a spending cap in `console.subq.ai` before sharing a public URL using your API key.
+
 ## Repository layout
 
 ```text
@@ -350,7 +390,7 @@ src/
   app/
     page.tsx                  Landing desk showcase (/)
     how-it-works/page.tsx     Multi-section architecture & judging guide (/how-it-works)
-    pitch/page.tsx            8-slide Monochrome Ivory Ledger deck (/pitch)
+    pitch/page.tsx            8-slide Creative Mode pitch deck (/pitch)
     workbench/page.tsx        Interactive forensic workbench (/workbench)
     pipeline/page.tsx         Stage breakdown and live benchmark table (/pipeline)
     api/                      /api/health, /api/presets, /api/trace, /api/followup

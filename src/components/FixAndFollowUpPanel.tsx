@@ -14,12 +14,12 @@ interface FixAndFollowUpPanelProps {
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
-function renderFormattedText(text: string) {
-  const tokens = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+function renderInlineTokens(segment: string, keyPrefix: string) {
+  const tokens = segment.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/g);
   return tokens.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
-        <strong key={idx} className="font-semibold text-[var(--color-ink)]">
+        <strong key={`${keyPrefix}-b-${idx}`} className="font-semibold text-[var(--color-ink)]">
           {part.slice(2, -2)}
         </strong>
       );
@@ -27,14 +27,36 @@ function renderFormattedText(text: string) {
     if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
       return (
         <code
-          key={idx}
+          key={`${keyPrefix}-c-${idx}`}
           className="rounded-[4px] border border-[var(--color-rule)] bg-[var(--color-paper-2)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--color-paid)]"
         >
           {part.slice(1, -1)}
         </code>
       );
     }
-    return <span key={idx}>{part}</span>;
+    return <span key={`${keyPrefix}-t-${idx}`}>{part}</span>;
+  });
+}
+
+function renderFormattedText(text: string) {
+  const blocks = text.split(/(```[\w-]*\r?\n?[\s\S]*?```)/g);
+  return blocks.map((block, idx) => {
+    if (block.startsWith('```') && block.endsWith('```') && block.length >= 6) {
+      const inner = block.replace(/^```[\w-]*\r?\n?/, '').replace(/\r?\n?```$/, '');
+      return (
+        <pre
+          key={`fence-${idx}`}
+          className="my-2 overflow-x-auto rounded-[6px] border border-[var(--color-rule)] bg-[var(--diff-ctx-bg)] p-3 font-mono text-[12px] leading-relaxed text-[var(--color-print)]"
+        >
+          <code>{inner}</code>
+        </pre>
+      );
+    }
+    return (
+      <span key={`inline-${idx}`} className="whitespace-pre-wrap">
+        {renderInlineTokens(block, `seg-${idx}`)}
+      </span>
+    );
   });
 }
 
@@ -270,9 +292,9 @@ export function FixAndFollowUpPanel({ patch, responseId }: FixAndFollowUpPanelPr
                       </span>
                     </span>
                   </div>
-                  <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-[var(--color-print)]">
+                  <div className="text-[14px] leading-relaxed text-[var(--color-print)]">
                     {renderFormattedText(turn.answer.answer)}
-                  </p>
+                  </div>
                 </m.div>
               ))}
             </div>

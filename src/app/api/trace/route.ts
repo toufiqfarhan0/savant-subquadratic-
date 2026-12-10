@@ -7,6 +7,8 @@ import { DEFAULT_PACK_BUDGET, packContext } from '@/lib/repo-packer';
 import { analyzeWithSavant, getSubqConfig, scoreCommitsWithSnap } from '@/lib/subq-client';
 import type { IncidentInput, TraceRunResult } from '@/types/chronotrace';
 
+export const maxDuration = 300;
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

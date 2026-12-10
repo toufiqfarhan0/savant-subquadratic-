@@ -45,8 +45,8 @@ async function run() {
   const pitchRes = await fetch(`${BASE_URL}/pitch`);
   assert.equal(pitchRes.status, 200, 'GET /pitch should return 200');
   const pitchHtml = await pitchRes.text();
-  assert.ok(pitchHtml.includes('ChronoTrace.'), 'GET /pitch should render Monochrome cover title');
-  assert.ok(pitchHtml.includes('Ivory Ledger'), 'GET /pitch should use Ivory Ledger Monochrome deck chrome');
+  assert.ok(pitchHtml.includes('Creative Mode'), 'GET /pitch should render Creative Mode badge');
+  assert.ok(pitchHtml.includes('ChronoTrace'), 'GET /pitch should render ChronoTrace brand and navbar');
 
   const workbenchRes = await fetch(`${BASE_URL}/workbench`);
   assert.equal(workbenchRes.status, 200, 'GET /workbench should return 200');
