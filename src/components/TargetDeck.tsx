@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
-import { GitBranch, MagnifyingGlass, Play } from '@phosphor-icons/react';
+import { GitBranch, MagnifyingGlass, Play, Stop } from '@phosphor-icons/react';
 
 export interface PresetSummary {
   id: string;
@@ -27,17 +26,13 @@ interface TargetDeckProps {
   onChangeGithubRepo: (val: string) => void;
   customStackTrace: string;
   onChangeCustomStackTrace: (val: string) => void;
-  reasoningEffort: 'low' | 'high';
-  onChangeReasoningEffort: (val: 'low' | 'high') => void;
+  reasoningEffort: 'low' | 'high' | 'max';
+  onChangeReasoningEffort: (val: 'low' | 'high' | 'max') => void;
+  subqOnline?: boolean;
   isRunning: boolean;
   onRunTrace: () => void;
+  onCancelTrace?: () => void;
 }
-
-const PRESET_ICON_MAP: Record<string, { src: string; alt: string }> = {
-  'stripe-webhook-pool-deadlock': { src: '/icons/postgres.svg', alt: 'PostgreSQL pool' },
-  'multi-tenant-cache-bleed': { src: '/icons/cloudflare.svg', alt: 'Edge gateway' },
-  'double-credit-refund-race': { src: '/icons/redis.svg', alt: 'Ledger store' },
-};
 
 function ElapsedTimer() {
   const [sec, setSec] = useState(0);
@@ -60,22 +55,26 @@ export function TargetDeck({
   onChangeCustomStackTrace,
   reasoningEffort,
   onChangeReasoningEffort,
+  subqOnline = true,
   isRunning,
   onRunTrace,
+  onCancelTrace,
 }: TargetDeckProps) {
   const activePreset = presets.find((p) => p.id === selectedPresetId) ?? presets[0];
   const sourceRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const effortRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const presetRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   const sourceTabs = [
-    { key: 'preset' as const, label: `Presets (${presets.length})` },
+    { key: 'preset' as const, label: `Incident repos (${presets.length})` },
     { key: 'github' as const, label: 'Public GitHub' },
   ];
 
   const effortOptions = [
-    { key: 'low' as const, label: 'Low effort' },
-    { key: 'high' as const, label: 'High effort' },
+    { key: 'low' as const, label: 'Low' },
+    { key: 'high' as const, label: 'High' },
+    { key: 'max' as const, label: 'Max' },
   ];
 
   function onSourceKeyDown(idx: number, e: React.KeyboardEvent<HTMLButtonElement>) {
@@ -88,11 +87,16 @@ export function TargetDeck({
   }
 
   function onEffortKeyDown(idx: number, e: React.KeyboardEvent<HTMLButtonElement>) {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
       e.preventDefault();
       const next = (idx + 1) % effortOptions.length;
       onChangeReasoningEffort(effortOptions[next]!.key);
       effortRefs.current[next]?.focus();
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const prev = (idx - 1 + effortOptions.length) % effortOptions.length;
+      onChangeReasoningEffort(effortOptions[prev]!.key);
+      effortRefs.current[prev]?.focus();
     }
   }
 
@@ -119,6 +123,20 @@ export function TargetDeck({
     }
   }
 
+  function handleGithubSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (githubRepo.trim().length < 3 || !githubRepo.includes('/')) {
+      setValidationError('Enter a valid public GitHub repository (e.g. owner/repo).');
+      return;
+    }
+    if (customStackTrace.trim().length < 8) {
+      setValidationError('Enter a failing stack trace or symptom (at least 8 characters).');
+      return;
+    }
+    setValidationError(null);
+    onRunTrace();
+  }
+
   return (
     <section aria-labelledby="workbench-heading" className="flex flex-col">
       <div className="border-b border-[var(--color-rule)] p-5">
@@ -129,16 +147,11 @@ export function TargetDeck({
           Inspect repository
         </h2>
         <p className="mt-1.5 text-[14px] text-[var(--color-muted)]">
-          Pick an incident dossier or point ChronoTrace at a public GitHub repo.
+          Choose a multi-commit benchmark repository or point ChronoTrace at any public GitHub repo.
         </p>
 
-        {/* Coral Groove Controls */}
         <div className="mt-4 flex flex-col gap-2.5">
-          <div
-            className="groove flex p-[3px]"
-            role="tablist"
-            aria-label="Target repository source"
-          >
+          <div className="groove flex p-[3px]" role="tablist" aria-label="Target repository source">
             {sourceTabs.map((tab, idx) => {
               const active = sourceMode === tab.key;
               return (
@@ -155,7 +168,10 @@ export function TargetDeck({
                   tabIndex={active ? 0 : -1}
                   aria-disabled={isRunning}
                   disabled={isRunning}
-                  onClick={() => onChangeSourceMode(tab.key)}
+                  onClick={() => {
+                    setValidationError(null);
+                    onChangeSourceMode(tab.key);
+                  }}
                   onKeyDown={(e) => onSourceKeyDown(idx, e)}
                   className={`min-h-[44px] flex-1 cursor-pointer whitespace-nowrap rounded-[7px] px-3 text-[13px] font-medium transition-colors disabled:cursor-not-allowed ${
                     active
@@ -169,11 +185,7 @@ export function TargetDeck({
             })}
           </div>
 
-          <div
-            className="groove flex p-[3px]"
-            role="radiogroup"
-            aria-label="Reasoning effort"
-          >
+          <div className="groove flex p-[3px]" role="radiogroup" aria-label="Reasoning effort">
             {effortOptions.map((eff, idx) => {
               const active = reasoningEffort === eff.key;
               return (
@@ -196,7 +208,7 @@ export function TargetDeck({
                       : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'
                   }`}
                 >
-                  {eff.label}
+                  {eff.label} effort
                 </button>
               );
             })}
@@ -218,7 +230,6 @@ export function TargetDeck({
           >
             {presets.map((preset, idx) => {
               const selected = preset.id === selectedPresetId;
-              const icon = PRESET_ICON_MAP[preset.id];
               return (
                 <button
                   key={preset.id}
@@ -246,19 +257,8 @@ export function TargetDeck({
                     }`}
                   />
 
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center">
-                    {icon ? (
-                      <Image
-                        src={icon.src}
-                        alt=""
-                        width={16}
-                        height={16}
-                        unoptimized
-                        className="h-4 w-auto opacity-80"
-                      />
-                    ) : (
-                      <GitBranch size={16} aria-hidden="true" />
-                    )}
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center text-[var(--color-muted)]">
+                    <GitBranch size={16} aria-hidden="true" />
                   </span>
 
                   <div className="min-w-0 flex-1">
@@ -301,21 +301,34 @@ export function TargetDeck({
               >
                 {activePreset.stackTrace}
               </pre>
-              <button
-                type="button"
-                disabled={isRunning}
-                onClick={onRunTrace}
-                className="btn btn-ink mt-4 w-full whitespace-nowrap text-[15px]"
-              >
-                <Play size={15} weight="fill" aria-hidden="true" />
-                {isRunning ? (
-                  <span>
-                    Tracing (<ElapsedTimer />)…
-                  </span>
-                ) : (
-                  <span>Run causal trace</span>
+              <div className="mt-4 flex gap-2">
+                <button
+                  type="button"
+                  disabled={isRunning || !subqOnline}
+                  onClick={onRunTrace}
+                  className="btn btn-ink flex-1 whitespace-nowrap text-[15px]"
+                >
+                  <Play size={15} weight="fill" aria-hidden="true" />
+                  {isRunning ? (
+                    <span>
+                      Tracing (<ElapsedTimer />)…
+                    </span>
+                  ) : (
+                    <span>Run causal trace</span>
+                  )}
+                </button>
+                {isRunning && onCancelTrace && (
+                  <button
+                    type="button"
+                    onClick={onCancelTrace}
+                    aria-label="Cancel live trace"
+                    className="stock-action stock-action-compact whitespace-nowrap text-[14px]"
+                  >
+                    <Stop size={15} weight="fill" aria-hidden="true" />
+                    <span>Cancel</span>
+                  </button>
                 )}
-              </button>
+              </div>
             </div>
           )}
         </div>
@@ -325,10 +338,7 @@ export function TargetDeck({
           role="tabpanel"
           aria-labelledby="tab-github"
           noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            onRunTrace();
-          }}
+          onSubmit={handleGithubSubmit}
           className="space-y-4 border-b border-[var(--color-rule)] bg-[var(--color-paper)] p-5"
         >
           <div>
@@ -351,23 +361,15 @@ export function TargetDeck({
                 type="text"
                 spellCheck={false}
                 value={githubRepo}
-                onChange={(e) => onChangeGithubRepo(e.target.value)}
-                placeholder="owner/repo or GitHub URL"
+                aria-invalid={Boolean(validationError)}
+                aria-describedby={validationError ? 'github-validation-error' : undefined}
+                onChange={(e) => {
+                  setValidationError(null);
+                  onChangeGithubRepo(e.target.value);
+                }}
+                placeholder="owner/repo or https://github.com/owner/repo"
                 className="coral-input pl-9 pr-3 font-mono text-[13px]"
               />
-            </div>
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              {['vercel/swr', 'colinhacks/zod'].map((sample) => (
-                <button
-                  key={sample}
-                  type="button"
-                  onClick={() => onChangeGithubRepo(sample)}
-                  className="stock-action stock-action-compact whitespace-nowrap text-[12px]"
-                >
-                  <span>Use</span>
-                  <span className="font-mono">{sample}</span>
-                </button>
-              ))}
             </div>
           </div>
 
@@ -384,26 +386,59 @@ export function TargetDeck({
               rows={3}
               spellCheck={false}
               value={customStackTrace}
-              onChange={(e) => onChangeCustomStackTrace(e.target.value)}
-              placeholder="TypeError: Cannot read properties of undefined"
+              aria-invalid={Boolean(validationError)}
+              aria-describedby={validationError ? 'github-validation-error' : undefined}
+              onChange={(e) => {
+                setValidationError(null);
+                onChangeCustomStackTrace(e.target.value);
+              }}
+              placeholder="Paste failing error log, assertion failure, or regression symptom"
               className="coral-input min-h-[92px] py-2.5 font-mono text-[12px] leading-relaxed"
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={isRunning}
-            className="btn btn-ink w-full whitespace-nowrap text-[15px]"
-          >
-            <Play size={15} weight="fill" aria-hidden="true" />
-            {isRunning ? (
-              <span>
-                Ingesting (<ElapsedTimer />)…
-              </span>
-            ) : (
-              <span>Ingest and trace</span>
+          {validationError && (
+            <div
+              id="github-validation-error"
+              role="alert"
+              className="rounded-[6px] border p-3 text-[13px] font-medium"
+              style={{
+                borderColor: 'var(--paid-border)',
+                backgroundColor: 'var(--paid-wash)',
+                color: 'var(--diff-del-text)',
+              }}
+            >
+              {validationError}
+            </div>
+          )}
+
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              disabled={isRunning || !subqOnline}
+              className="btn btn-ink flex-1 whitespace-nowrap text-[15px]"
+            >
+              <Play size={15} weight="fill" aria-hidden="true" />
+              {isRunning ? (
+                <span>
+                  Ingesting (<ElapsedTimer />)…
+                </span>
+              ) : (
+                <span>Ingest and trace</span>
+              )}
+            </button>
+            {isRunning && onCancelTrace && (
+              <button
+                type="button"
+                onClick={onCancelTrace}
+                aria-label="Cancel live trace"
+                className="stock-action stock-action-compact whitespace-nowrap text-[14px]"
+              >
+                <Stop size={15} weight="fill" aria-hidden="true" />
+                <span>Cancel</span>
+              </button>
             )}
-          </button>
+          </div>
         </form>
       )}
     </section>

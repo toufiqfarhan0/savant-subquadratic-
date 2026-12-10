@@ -15,6 +15,9 @@ export const RagVsSavantPanel = memo(function RagVsSavantPanel({
 }: RagVsSavantPanelProps) {
   const ragPct = Math.round(rag.recall * 100);
   const savantCount = analysis.causalChain.length;
+  const totalKnown = rag.foundCulpritShas.length + rag.missedCulpritShas.length;
+  const denom = totalKnown > 0 ? totalKnown : savantCount;
+  const stampLabel = savantCount > 0 && analysis.confidence >= 0.7 ? 'Settled' : 'Review';
 
   return (
     <section
@@ -45,14 +48,14 @@ export const RagVsSavantPanel = memo(function RagVsSavantPanel({
               </span>
               <div className="mt-3 flex items-baseline gap-2.5">
                 <span className="fig text-[34px] font-semibold leading-none tracking-[-0.03em] text-[var(--color-print)]">
-                  {savantCount}/{savantCount}
+                  {savantCount}/{denom}
                 </span>
                 <span className="text-[14px] font-medium text-[var(--color-muted)]">
                   commits linked
                 </span>
               </div>
             </div>
-            <span className="coral-stamp">Settled</span>
+            <span className="coral-stamp">{stampLabel}</span>
           </div>
 
           <p className="mt-4 max-w-[65ch] text-[14px] leading-[1.6] text-[var(--color-ink-2)]">
@@ -116,21 +119,27 @@ export const RagVsSavantPanel = memo(function RagVsSavantPanel({
             <div className="mb-2 text-[12px] font-medium text-[var(--color-muted)]">
               Top-{rag.topK} retrieved shards
             </div>
-            <div className="divide-y divide-[var(--color-rule)] rounded-[6px] border border-[var(--color-rule)] bg-[var(--color-paper)]">
-              {rag.matches.slice(0, 3).map((m) => (
-                <div
-                  key={m.id}
-                  className="flex min-w-0 items-center justify-between gap-3 px-3 py-2 text-[12px]"
-                >
-                  <span className="min-w-0 flex-1 break-words font-mono text-[var(--color-print)]">
-                    {m.sourceRef}
-                  </span>
-                  <span className="fig shrink-0 font-medium text-[var(--color-muted)]">
-                    {m.score}
-                  </span>
-                </div>
-              ))}
-            </div>
+            {rag.matches.length === 0 ? (
+              <div className="rounded-[6px] border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 py-2.5 text-[12px] text-[var(--color-muted)]">
+                No matching chunks retrieved by BM25 baseline.
+              </div>
+            ) : (
+              <div className="divide-y divide-[var(--color-rule)] rounded-[6px] border border-[var(--color-rule)] bg-[var(--color-paper)]">
+                {rag.matches.slice(0, 3).map((m) => (
+                  <div
+                    key={m.id}
+                    className="flex min-w-0 items-center justify-between gap-3 px-3 py-2 text-[12px]"
+                  >
+                    <span className="min-w-0 flex-1 break-words font-mono text-[var(--color-print)]">
+                      {m.sourceRef}
+                    </span>
+                    <span className="fig shrink-0 font-medium text-[var(--color-muted)]">
+                      {m.score}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

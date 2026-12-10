@@ -109,7 +109,7 @@ export interface SnapCommitScore {
   rationale: string;
 }
 
-export type ExecutionMode = 'live-subq' | 'cached-replay';
+export type ExecutionMode = 'live-subq';
 
 export interface TraceRunResult {
   mode: ExecutionMode;

@@ -1,12 +1,12 @@
 import { LandingShowcase } from '@/components/LandingShowcase';
-import { buildLandingPresetItems } from '@/lib/preset-view-data';
+import { buildLiveBenchmarkSpecs } from '@/lib/preset-view-data';
 import { getSubqConfig } from '@/lib/subq-client';
 
 export const dynamic = 'force-dynamic';
 
 export default function HomePage() {
   const subqOnline = Boolean(getSubqConfig());
-  const presets = buildLandingPresetItems();
+  const specs = buildLiveBenchmarkSpecs();
 
-  return <LandingShowcase presets={presets} subqOnline={subqOnline} />;
+  return <LandingShowcase specs={specs} subqOnline={subqOnline} />;
 }

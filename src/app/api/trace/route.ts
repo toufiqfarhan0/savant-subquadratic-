@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getPresetById } from '@/data/presets';
-import { PRESET_REPLAYS } from '@/data/presets/replays';
 import { fetchPublicGitHubIncident } from '@/lib/github-fetcher';
+import { recordLiveRun } from '@/lib/live-run-store';
 import { runRagBaseline } from '@/lib/rag-baseline';
 import { DEFAULT_PACK_BUDGET, packContext } from '@/lib/repo-packer';
 import { analyzeWithSavant, getSubqConfig, scoreCommitsWithSnap } from '@/lib/subq-client';
@@ -23,8 +23,37 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Request body must be a JSON object.' }, { status: 400 });
   }
 
+  if (body.demoOnly === true) {
+    return NextResponse.json(
+      { error: 'Cached replay mode is disabled; ChronoTrace executes live traces only.' },
+      { status: 400 },
+    );
+  }
+
+  if (body.mode !== undefined && body.mode !== 'preset' && body.mode !== 'github') {
+    return NextResponse.json({ error: 'Invalid mode. Use "preset" or "github".' }, { status: 400 });
+  }
+
+  if (
+    body.reasoningEffort !== undefined &&
+    body.reasoningEffort !== 'low' &&
+    body.reasoningEffort !== 'high' &&
+    body.reasoningEffort !== 'max'
+  ) {
+    return NextResponse.json(
+      { error: 'Invalid reasoningEffort. Use "low", "high", or "max".' },
+      { status: 400 },
+    );
+  }
+
+  if (!getSubqConfig()) {
+    return NextResponse.json(
+      { error: 'SUBQ_API_KEY must be configured on the server for live causal tracing.' },
+      { status: 503 },
+    );
+  }
+
   const sourceMode = body.mode === 'github' ? 'github' : 'preset';
-  const demoOnly = body.demoOnly === true;
   const reasoningEffort =
     body.reasoningEffort === 'max'
       ? 'max'
@@ -36,7 +65,10 @@ export async function POST(req: NextRequest) {
   let presetId = 'custom-github';
 
   if (sourceMode === 'preset') {
-    const requestedId = typeof body.presetId === 'string' ? body.presetId : 'stripe-webhook-pool-deadlock';
+    const requestedId = typeof body.presetId === 'string' ? body.presetId.trim() : '';
+    if (!requestedId) {
+      return NextResponse.json({ error: 'presetId is required in preset mode.' }, { status: 400 });
+    }
     presetId = requestedId;
     incident = getPresetById(requestedId);
     if (!incident) {
@@ -47,7 +79,8 @@ export async function POST(req: NextRequest) {
     const stackTrace = typeof body.stackTrace === 'string' ? body.stackTrace : '';
     const fetched = await fetchPublicGitHubIncident(githubRepo, stackTrace);
     if (!fetched.ok) {
-      return NextResponse.json({ error: fetched.error }, { status: 400 });
+      const status = fetched.code === 'INVALID_INPUT' ? 400 : 502;
+      return NextResponse.json({ error: fetched.error }, { status });
     }
     incident = fetched.data;
   }
@@ -58,54 +91,22 @@ export async function POST(req: NextRequest) {
   }
 
   const ragBaseline = runRagBaseline(incident, 5);
-  const subqConfig = getSubqConfig();
+  const snapResult = await scoreCommitsWithSnap(incident.commits, incident.stackTrace, 35);
+  if (!snapResult.ok) {
+    return NextResponse.json({ error: snapResult.error }, { status: 502 });
+  }
 
-  // Try live SubQ Snap + Savant unless demoOnly is explicitly requested or API key missing
-  if (!demoOnly && subqConfig) {
-    const snapScores = await scoreCommitsWithSnap(incident.commits, incident.stackTrace, 35);
-    const savantResult = await analyzeWithSavant(packed.data, snapScores, reasoningEffort);
-
-    if (savantResult.ok) {
-      const result: TraceRunResult = {
-        mode: 'live-subq',
-        presetId,
-        repoName: incident.repoName,
-        responseId: savantResult.data.responseId,
-        conversationId: savantResult.data.conversationId,
-        packedStats: {
-          estimatedTokens: packed.data.estimatedTokens,
-          maxTokens: packed.data.maxTokens,
-          includedFilesCount: packed.data.includedFilesCount,
-          includedCommitsCount: packed.data.includedCommitsCount,
-          totalCommitsCount: packed.data.totalCommitsCount,
-        },
-        snapScores,
-        analysis: savantResult.data.analysis,
-        ragBaseline,
-        usage: savantResult.data.usage,
-        reasoningSummary: savantResult.data.reasoningSummary,
-      };
-      return NextResponse.json(result);
-    }
-
+  const savantResult = await analyzeWithSavant(packed.data, snapResult.data, reasoningEffort);
+  if (!savantResult.ok) {
     return NextResponse.json({ error: savantResult.error }, { status: 502 });
   }
 
-  // Honest cached replay fallback for curated presets when demoOnly or offline
-  const replay = PRESET_REPLAYS[presetId];
-  if (!replay) {
-    return NextResponse.json(
-      { error: 'Live SubQ API key required for custom GitHub repositories.' },
-      { status: 400 },
-    );
-  }
-
-  const fallbackResult: TraceRunResult = {
-    mode: 'cached-replay',
+  const result: TraceRunResult = {
+    mode: 'live-subq',
     presetId,
     repoName: incident.repoName,
-    responseId: `replay_${presetId}`,
-    conversationId: `replay_conv_${presetId}`,
+    responseId: savantResult.data.responseId,
+    conversationId: savantResult.data.conversationId,
     packedStats: {
       estimatedTokens: packed.data.estimatedTokens,
       maxTokens: packed.data.maxTokens,
@@ -113,20 +114,13 @@ export async function POST(req: NextRequest) {
       includedCommitsCount: packed.data.includedCommitsCount,
       totalCommitsCount: packed.data.totalCommitsCount,
     },
-    snapScores: replay.snapScores,
-    analysis: replay.analysis,
+    snapScores: snapResult.data,
+    analysis: savantResult.data.analysis,
     ragBaseline,
-    usage: {
-      inputTokens: 0,
-      cachedTokens: 0,
-      outputTokens: 0,
-      reasoningTokens: 0,
-      totalTokens: 0,
-      latencyMs: 120,
-      estimatedCostUsd: 0,
-    },
-    reasoningSummary: replay.reasoningSummary,
+    usage: savantResult.data.usage,
+    reasoningSummary: savantResult.data.reasoningSummary,
   };
 
-  return NextResponse.json(fallbackResult);
+  recordLiveRun(result);
+  return NextResponse.json(result);
 }

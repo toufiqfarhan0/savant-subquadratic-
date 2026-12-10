@@ -8,15 +8,21 @@ import type { CausalNode, SnapCommitScore } from '@/types/chronotrace';
 interface CausalTimelineSvgProps {
   chain: CausalNode[];
   snapScores: SnapCommitScore[];
+  ragFoundShas?: string[];
   invariantBroken: string;
   rootCauseSummary: string;
 }
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
+function formatCommitDate(dateIso: string): string {
+  return Number.isNaN(Date.parse(dateIso)) ? dateIso : dateIso.slice(0, 10);
+}
+
 export function CausalTimelineSvg({
   chain,
   snapScores,
+  ragFoundShas,
   invariantBroken,
   rootCauseSummary,
 }: CausalTimelineSvgProps) {
@@ -39,7 +45,11 @@ export function CausalTimelineSvg({
     nodeCount === 1 ? svgWidth / 2 : paddingX + (idx / (nodeCount - 1)) * spanX,
   );
   const activeX = nodeXs[selectedIndex] ?? svgWidth / 2;
-  const lastX = nodeXs[nodeXs.length - 1] ?? svgWidth - paddingX;
+
+  const ragMatchedIdx = ragFoundShas
+    ? chain.findIndex((node) => ragFoundShas.includes(node.sha))
+    : -1;
+  const ragSpotlightX = ragMatchedIdx >= 0 ? nodeXs[ragMatchedIdx] ?? null : null;
 
   function handleStepKeyDown(
     idx: number,
@@ -73,7 +83,6 @@ export function CausalTimelineSvg({
       aria-labelledby="causal-chain-heading"
       className="border-b border-[var(--color-rule)]"
     >
-      {/* Header + Invariant Summary */}
       <div className="border-b border-[var(--color-rule)] bg-[var(--color-cotton)] px-5 py-6 md:px-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2
@@ -99,225 +108,228 @@ export function CausalTimelineSvg({
         </div>
       </div>
 
-      {/* Desktop Stationery Diagram (>= 640px) */}
-      <div className="hidden border-b border-[var(--color-rule)] bg-[var(--color-paper)] px-6 py-6 sm:block">
-        <svg
-          viewBox={`0 0 ${svgWidth} 198`}
-          className="h-auto w-full"
-          aria-label="Interactive timeline of causal commits"
-        >
-          {/* Narrow Top-K RAG window callout on the trigger commit only */}
-          <rect
-            x={lastX - 80}
-            y="72"
-            width="160"
-            height="108"
-            rx="8"
-            fill="var(--paid-wash)"
-            stroke="var(--paid-border)"
-            strokeWidth="1.5"
-            strokeDasharray="5 4"
-          />
-          <text
-            x={lastX}
-            y="58"
-            textAnchor="middle"
-            fill="var(--color-paid)"
-            fontSize="12"
-            fontWeight="500"
-          >
-            Top-K RAG window only
-          </text>
-
-          {/* Horizontal baseline rule */}
-          <line
-            x1="44"
-            y1="114"
-            x2={svgWidth - 44}
-            y2="114"
-            stroke="var(--color-rule-2)"
-            strokeWidth="1.5"
-          />
-
-          {/* Savant unified ink Bezier links */}
-          {chain.map((node, idx) => {
-            if (idx === chain.length - 1) return null;
-            const x1 = nodeXs[idx]!;
-            const x2 = nodeXs[idx + 1]!;
-            const midX = (x1 + x2) / 2;
-            const strokeColor = idx === chain.length - 2 ? 'var(--color-paid)' : 'var(--color-ink-2)';
-            return (
-              <m.path
-                key={`arc-${node.sha}`}
-                d={`M ${x1} 114 Q ${midX} 28 ${x2} 114`}
-                fill="none"
-                stroke={strokeColor}
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                initial={reduce ? false : { pathLength: 0, opacity: 0.35 }}
-                animate={{ pathLength: 1, opacity: 1 }}
-                transition={
-                  reduce ? { duration: 0 } : { duration: 0.4, delay: idx * 0.08, ease: EASE_OUT }
-                }
-              />
-            );
-          })}
-
-          {/* Sliding active Coral outline frame */}
-          {chain.length > 0 && (
-            <m.rect
-              initial={false}
-              animate={{ x: activeX - 22 }}
-              y={92}
-              width={44}
-              height={44}
-              rx={8}
-              transition={reduce ? { duration: 0 } : { duration: 0.22, ease: EASE_OUT }}
-              fill="none"
-              stroke="var(--color-paid)"
-              strokeWidth="2"
-            />
-          )}
-
-          {/* Interactive Commit Markers */}
-          {chain.map((node, idx) => {
-            const x = nodeXs[idx]!;
-            const isSelected = selectedNode?.step === node.step;
-            const fillColor =
-              node.roleInChain === 'trigger' ? 'var(--color-paid)' : 'var(--color-board)';
-
-            return (
-              <g
-                key={`${node.sha}-${node.step}`}
-                ref={(el) => {
-                  svgNodeRefs.current[idx] = el;
-                }}
-                role="button"
-                tabIndex={isSelected ? 0 : -1}
-                aria-pressed={isSelected}
-                aria-label={`Inspect causal step ${node.step}: ${node.sha} ${node.title}`}
-                className="svg-node-trigger cursor-pointer"
-                onClick={() => setSelectedStep(node.step)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setSelectedStep(node.step);
-                  } else {
-                    handleStepKeyDown(idx, e, svgNodeRefs.current);
-                  }
-                }}
-              >
-                <rect x={x - 28} y="86" width="56" height="56" fill="transparent" />
-                <rect
-                  x={x - 25}
-                  y="89"
-                  width="50"
-                  height="50"
-                  rx="8"
-                  fill="none"
-                  stroke="var(--color-focus)"
-                  strokeWidth="2"
-                  className="svg-focus-ring opacity-0"
-                />
-                <rect
-                  x={x - 14}
-                  y="100"
-                  width="28"
-                  height="28"
-                  rx="6"
-                  fill={fillColor}
-                  stroke="var(--color-cotton)"
-                  strokeWidth="2"
-                />
-                <text
-                  x={x}
-                  y="119"
-                  textAnchor="middle"
-                  fill="var(--color-board-type)"
-                  fontSize="13"
-                  fontWeight="600"
-                  fontFamily="var(--font-outlier), monospace"
-                >
-                  {node.step}
-                </text>
-                <text
-                  x={x}
-                  y="152"
-                  textAnchor="middle"
-                  fill="var(--color-print)"
-                  fontSize="12.5"
-                  fontWeight="600"
-                  fontFamily="var(--font-outlier), monospace"
-                >
-                  {node.sha}
-                </text>
-                <text
-                  x={x}
-                  y="169"
-                  textAnchor="middle"
-                  fill="var(--color-muted)"
-                  fontSize="12"
-                  fontWeight="500"
-                >
-                  {node.roleInChain} ({Math.round(node.snapSuspicion * 100)}%)
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-      </div>
-
-      {/* Mobile Vertical Step List (< 640px) */}
-      <div className="divide-y divide-[var(--color-rule)] border-b border-[var(--color-rule)] sm:hidden">
-        {chain.map((node, idx) => {
-          const isSelected = selectedNode?.step === node.step;
-          return (
-            <button
-              key={`mob-${node.sha}-${node.step}`}
-              ref={(el) => {
-                mobileBtnRefs.current[idx] = el;
-              }}
-              type="button"
-              aria-pressed={isSelected}
-              data-active={isSelected ? 'true' : 'false'}
-              onClick={() => setSelectedStep(node.step)}
-              onKeyDown={(e) => handleStepKeyDown(idx, e, mobileBtnRefs.current)}
-              className={`flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition-colors ${
-                isSelected ? 'bg-[var(--color-cotton)]' : 'bg-[var(--color-paper)]'
-              }`}
+      {chain.length === 0 ? (
+        <div className="border-b border-[var(--color-rule)] bg-[var(--color-paper)] p-6 text-[14px] text-[var(--color-muted)]">
+          SubQ Savant returned no causal commit nodes for this trace.
+        </div>
+      ) : (
+        <>
+          <div className="hidden border-b border-[var(--color-rule)] bg-[var(--color-paper)] px-6 py-6 sm:block">
+            <svg
+              viewBox={`0 0 ${svgWidth} 198`}
+              className="h-auto w-full"
+              aria-label="Interactive timeline of causal commits"
             >
-              <div className="flex items-center gap-3">
-                <span
-                  className="fig flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] text-[12px] font-semibold"
-                  style={{
-                    backgroundColor: isSelected ? 'var(--color-paid)' : 'var(--color-board)',
-                    color: 'var(--color-board-type)',
-                  }}
-                >
-                  {node.step}
-                </span>
-                <div>
-                  <div className="font-mono text-[13px] font-medium text-[var(--color-ink)]">
-                    {node.sha}
-                  </div>
-                  <div className="text-[12px] font-medium text-[var(--color-muted)]">
-                    {node.roleInChain}
-                  </div>
-                </div>
-              </div>
-              <span className="fig text-[13px] font-medium text-[var(--color-ink-2)]">
-                {Math.round(node.snapSuspicion * 100)}%
-              </span>
-            </button>
-          );
-        })}
-      </div>
+              {ragSpotlightX !== null && (
+                <>
+                  <rect
+                    x={ragSpotlightX - 80}
+                    y="72"
+                    width="160"
+                    height="108"
+                    rx="8"
+                    fill="var(--paid-wash)"
+                    stroke="var(--paid-border)"
+                    strokeWidth="1.5"
+                    strokeDasharray="5 4"
+                  />
+                  <text
+                    x={ragSpotlightX}
+                    y="58"
+                    textAnchor="middle"
+                    fill="var(--color-paid)"
+                    fontSize="12"
+                    fontWeight="500"
+                  >
+                    Top-K RAG window only
+                  </text>
+                </>
+              )}
 
-      {/* Step Detail Slip + Snap Suspicion Split */}
+              <line
+                x1="44"
+                y1="114"
+                x2={svgWidth - 44}
+                y2="114"
+                stroke="var(--color-rule-2)"
+                strokeWidth="1.5"
+              />
+
+              {chain.map((node, idx) => {
+                if (idx === chain.length - 1) return null;
+                const x1 = nodeXs[idx]!;
+                const x2 = nodeXs[idx + 1]!;
+                const midX = (x1 + x2) / 2;
+                const strokeColor =
+                  idx === chain.length - 2 ? 'var(--color-paid)' : 'var(--color-ink-2)';
+                return (
+                  <m.path
+                    key={`arc-${node.sha}`}
+                    d={`M ${x1} 114 Q ${midX} 28 ${x2} 114`}
+                    fill="none"
+                    stroke={strokeColor}
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    initial={reduce ? false : { pathLength: 0, opacity: 0.35 }}
+                    animate={{ pathLength: 1, opacity: 1 }}
+                    transition={
+                      reduce ? { duration: 0 } : { duration: 0.4, delay: idx * 0.08, ease: EASE_OUT }
+                    }
+                  />
+                );
+              })}
+
+              <m.rect
+                initial={false}
+                animate={{ x: activeX - 22 }}
+                y={92}
+                width={44}
+                height={44}
+                rx={8}
+                transition={reduce ? { duration: 0 } : { duration: 0.22, ease: EASE_OUT }}
+                fill="none"
+                stroke="var(--color-paid)"
+                strokeWidth="2"
+              />
+
+              {chain.map((node, idx) => {
+                const x = nodeXs[idx]!;
+                const isSelected = selectedNode?.step === node.step;
+                const fillColor =
+                  node.roleInChain === 'trigger' ? 'var(--color-paid)' : 'var(--color-board)';
+
+                return (
+                  <g
+                    key={`${node.sha}-${node.step}`}
+                    ref={(el) => {
+                      svgNodeRefs.current[idx] = el;
+                    }}
+                    role="button"
+                    tabIndex={isSelected ? 0 : -1}
+                    aria-pressed={isSelected}
+                    aria-label={`Inspect causal step ${node.step}: ${node.sha} ${node.title}`}
+                    className="svg-node-trigger cursor-pointer"
+                    onClick={() => setSelectedStep(node.step)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedStep(node.step);
+                      } else {
+                        handleStepKeyDown(idx, e, svgNodeRefs.current);
+                      }
+                    }}
+                  >
+                    <rect x={x - 28} y="86" width="56" height="56" fill="transparent" />
+                    <rect
+                      x={x - 25}
+                      y="89"
+                      width="50"
+                      height="50"
+                      rx="8"
+                      fill="none"
+                      stroke="var(--color-focus)"
+                      strokeWidth="2"
+                      className="svg-focus-ring opacity-0"
+                    />
+                    <rect
+                      x={x - 14}
+                      y="100"
+                      width="28"
+                      height="28"
+                      rx="6"
+                      fill={fillColor}
+                      stroke="var(--color-cotton)"
+                      strokeWidth="2"
+                    />
+                    <text
+                      x={x}
+                      y="119"
+                      textAnchor="middle"
+                      fill="var(--color-board-type)"
+                      fontSize="13"
+                      fontWeight="600"
+                      fontFamily="var(--font-outlier), monospace"
+                    >
+                      {node.step}
+                    </text>
+                    <text
+                      x={x}
+                      y="152"
+                      textAnchor="middle"
+                      fill="var(--color-print)"
+                      fontSize="12.5"
+                      fontWeight="600"
+                      fontFamily="var(--font-outlier), monospace"
+                    >
+                      {node.sha}
+                    </text>
+                    <text
+                      x={x}
+                      y="169"
+                      textAnchor="middle"
+                      fill="var(--color-muted)"
+                      fontSize="12"
+                      fontWeight="500"
+                    >
+                      {node.roleInChain} ({Math.round(node.snapSuspicion * 100)}%)
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+
+          <div className="divide-y divide-[var(--color-rule)] border-b border-[var(--color-rule)] sm:hidden">
+            {chain.map((node, idx) => {
+              const isSelected = selectedNode?.step === node.step;
+              return (
+                <button
+                  key={`mob-${node.sha}-${node.step}`}
+                  ref={(el) => {
+                    mobileBtnRefs.current[idx] = el;
+                  }}
+                  type="button"
+                  aria-pressed={isSelected}
+                  data-active={isSelected ? 'true' : 'false'}
+                  onClick={() => setSelectedStep(node.step)}
+                  onKeyDown={(e) => handleStepKeyDown(idx, e, mobileBtnRefs.current)}
+                  className={`flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition-colors ${
+                    isSelected ? 'bg-[var(--color-cotton)]' : 'bg-[var(--color-paper)]'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <span
+                      className="fig flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] text-[12px] font-semibold"
+                      style={{
+                        backgroundColor: isSelected ? 'var(--color-paid)' : 'var(--color-board)',
+                        color: 'var(--color-board-type)',
+                      }}
+                    >
+                      {node.step}
+                    </span>
+                    <div>
+                      <div className="font-mono text-[13px] font-medium text-[var(--color-ink)]">
+                        {node.sha}
+                      </div>
+                      <div className="text-[12px] font-medium text-[var(--color-muted)]">
+                        {node.roleInChain}
+                      </div>
+                    </div>
+                  </div>
+                  <span className="fig text-[13px] font-medium text-[var(--color-ink-2)]">
+                    {Math.round(node.snapSuspicion * 100)}%
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+
       <div className="grid grid-cols-1 divide-y divide-[var(--color-rule)] bg-[var(--color-cotton)] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
         <div className="min-w-0 p-5 md:p-7 lg:col-span-7">
-          <AnimatePresence mode="wait" initial={false}>
-            {selectedNode && (
+          {selectedNode ? (
+            <AnimatePresence mode="wait" initial={false}>
               <m.div
                 key={`detail-${selectedNode.step}-${selectedNode.sha}`}
                 initial={reduce ? false : { opacity: 0, y: 4 }}
@@ -334,7 +346,7 @@ export function CausalTimelineSvg({
                     ({selectedNode.roleInChain})
                   </span>
                   <span className="text-[var(--color-muted)]">
-                    <span className="font-mono">{selectedNode.dateIso.slice(0, 10)}</span> by{' '}
+                    <span className="font-mono">{formatCommitDate(selectedNode.dateIso)}</span> by{' '}
                     {selectedNode.author}
                   </span>
                 </div>
@@ -359,44 +371,52 @@ export function CausalTimelineSvg({
                   {selectedNode.whyRagMissed}
                 </div>
               </m.div>
-            )}
-          </AnimatePresence>
+            </AnimatePresence>
+          ) : (
+            <p className="text-[14px] text-[var(--color-muted)]">No commit details available.</p>
+          )}
         </div>
 
         <div className="min-w-0 bg-[var(--color-paper)] p-5 md:p-7 lg:col-span-5">
           <h3 className="text-[15px] font-semibold text-[var(--color-ink)]">
             Snap suspicion (<code className="font-mono text-[13px]">/v1/systemone</code>)
           </h3>
-          <div className="mt-4 space-y-3.5">
-            {snapScores.slice(0, 5).map((item, idx) => {
-              const pct = Math.round(item.suspicion * 100);
-              const isLead = idx === 0;
-              return (
-                <div key={item.sha}>
-                  <div className="mb-1.5 flex items-center justify-between font-mono text-[12px]">
-                    <span className="font-medium text-[var(--color-ink)]">{item.sha}</span>
-                    <span
-                      className="fig font-semibold"
-                      style={{ color: isLead ? 'var(--color-paid)' : 'var(--color-ink-2)' }}
-                    >
-                      {pct}%
-                    </span>
+          {snapScores.length === 0 ? (
+            <p className="mt-3 text-[13px] text-[var(--color-muted)]">
+              No SubQ Snap pre-triage commit scores returned.
+            </p>
+          ) : (
+            <div className="mt-4 space-y-3.5">
+              {snapScores.slice(0, 5).map((item, idx) => {
+                const pct = Math.round(item.suspicion * 100);
+                const isLead = idx === 0;
+                return (
+                  <div key={item.sha}>
+                    <div className="mb-1.5 flex items-center justify-between font-mono text-[12px]">
+                      <span className="font-medium text-[var(--color-ink)]">{item.sha}</span>
+                      <span
+                        className="fig font-semibold"
+                        style={{ color: isLead ? 'var(--color-paid)' : 'var(--color-ink-2)' }}
+                      >
+                        {pct}%
+                      </span>
+                    </div>
+                    <div className="groove h-2.5 w-full overflow-hidden rounded-full p-[1px]">
+                      <m.div
+                        initial={reduce ? false : { scaleX: 0 }}
+                        animate={{ scaleX: Math.max(0.04, pct / 100) }}
+                        transition={reduce ? { duration: 0 } : { duration: 0.35, ease: EASE_OUT }}
+                        className="h-full w-full origin-left rounded-full"
+                        style={{
+                          backgroundColor: isLead ? 'var(--color-paid)' : 'var(--color-board)',
+                        }}
+                      />
+                    </div>
                   </div>
-                  <div className="groove h-2.5 w-full overflow-hidden rounded-full p-[1px]">
-                    <m.div
-                      initial={reduce ? false : { scaleX: 0 }}
-                      animate={{ scaleX: Math.max(0.04, pct / 100) }}
-                      transition={reduce ? { duration: 0 } : { duration: 0.35, ease: EASE_OUT }}
-                      className="h-full w-full origin-left rounded-full"
-                      style={{
-                        backgroundColor: isLead ? 'var(--color-paid)' : 'var(--color-board)',
-                      }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     </section>

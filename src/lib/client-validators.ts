@@ -43,7 +43,7 @@ export async function readJsonResponseSafe(
 export function isTraceRunResult(value: unknown): value is TraceRunResult {
   if (!isRecord(value)) return false;
   return (
-    (value.mode === 'live-subq' || value.mode === 'cached-replay') &&
+    value.mode === 'live-subq' &&
     typeof value.responseId === 'string' &&
     typeof value.repoName === 'string' &&
     isRecord(value.packedStats) &&
@@ -58,7 +58,7 @@ export function isTraceRunResult(value: unknown): value is TraceRunResult {
 export function isFollowUpAnswer(value: unknown): value is FollowUpAnswer {
   if (!isRecord(value)) return false;
   return (
-    (value.mode === 'live-subq' || value.mode === 'cached-replay') &&
+    value.mode === 'live-subq' &&
     typeof value.responseId === 'string' &&
     typeof value.answer === 'string' &&
     isRecord(value.usage)

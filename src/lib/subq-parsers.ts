@@ -146,6 +146,9 @@ export function extractSubqResponseParts(payload: unknown): {
   if (!isRecord(payload) || !isString(payload.id) || !Array.isArray(payload.output)) {
     return null;
   }
+  if (payload.status === 'failed' || (isRecord(payload.error) && payload.error !== null)) {
+    return null;
+  }
 
   let outputText = '';
   let reasoningText = '';

@@ -8,11 +8,17 @@ interface TokenGaugeStripProps {
 }
 
 export const TokenGaugeStrip = memo(function TokenGaugeStrip({ result }: TokenGaugeStripProps) {
-  const { packedStats, usage, mode } = result;
+  const { packedStats, usage } = result;
   const packedK = `${(packedStats.estimatedTokens / 1000).toFixed(1)}K`;
-  const inputDisplay = usage.inputTokens > 0 ? `${(usage.inputTokens / 1000).toFixed(1)}K` : 'Cached';
+  const capM = `${(packedStats.maxTokens / 1_000_000).toFixed(1)}M`;
+  const inputDisplay =
+    usage.inputTokens >= 1000
+      ? `${(usage.inputTokens / 1000).toFixed(1)}K`
+      : usage.inputTokens.toLocaleString();
   const reasonDisplay =
-    usage.reasoningTokens > 0 ? `${(usage.reasoningTokens / 1000).toFixed(1)}K` : '0';
+    usage.reasoningTokens >= 1000
+      ? `${(usage.reasoningTokens / 1000).toFixed(1)}K`
+      : usage.reasoningTokens.toLocaleString();
   const latencyDisplay = `${(usage.latencyMs / 1000).toFixed(2)}s`;
 
   return (
@@ -27,7 +33,9 @@ export const TokenGaugeStrip = memo(function TokenGaugeStrip({ result }: TokenGa
             <span className="fig text-[30px] font-semibold leading-none tracking-[-0.03em] text-[var(--color-print)]">
               {packedK}
             </span>
-            <span className="text-[13px] font-medium text-[var(--color-muted)]">of 3.5M cap</span>
+            <span className="text-[13px] font-medium text-[var(--color-muted)]">
+              of {capM} cap
+            </span>
           </div>
           <div className="mt-2 flex items-center gap-3 font-mono text-[12px] text-[var(--color-muted)]">
             <span>{packedStats.includedFilesCount} files</span>
@@ -41,9 +49,7 @@ export const TokenGaugeStrip = memo(function TokenGaugeStrip({ result }: TokenGa
             <span className="fig text-[30px] font-semibold leading-none tracking-[-0.03em] text-[var(--color-print)]">
               {inputDisplay}
             </span>
-            <span className="text-[13px] font-medium text-[var(--color-paid)]">
-              {mode === 'live-subq' ? 'Live' : 'Replay'}
-            </span>
+            <span className="text-[13px] font-medium text-[var(--color-paid)]">Live</span>
           </div>
           <div className="mt-2 truncate font-mono text-[12px] text-[var(--color-muted)]">
             {result.repoName}
@@ -73,8 +79,8 @@ export const TokenGaugeStrip = memo(function TokenGaugeStrip({ result }: TokenGa
               ${usage.estimatedCostUsd.toFixed(4)}
             </span>
           </div>
-          <div className="mt-2 font-mono text-[12px] text-[var(--color-muted)]">
-            1 single-shot request
+          <div className="mt-2 truncate font-mono text-[12px] text-[var(--color-muted)]">
+            {result.responseId}
           </div>
         </div>
       </div>

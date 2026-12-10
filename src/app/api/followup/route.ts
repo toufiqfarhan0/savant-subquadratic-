@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { askSavantFollowUp, getSubqConfig } from '@/lib/subq-client';
-import type { FollowUpAnswer } from '@/types/chronotrace';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -30,23 +29,17 @@ export async function POST(req: NextRequest) {
   }
 
   if (previousResponseId.startsWith('replay_')) {
-    const replayAnswer: FollowUpAnswer = {
-      mode: 'cached-replay',
-      responseId: `replay_followup_${Date.now()}`,
-      previousResponseId,
-      answer:
-        'Cached Replay Mode: In live SubQ mode, this question resumes the 4M-token server-side state via previous_response_id so Savant answers using cached_tokens at $0.01/M without re-uploading the repo.',
-      usage: {
-        inputTokens: 0,
-        cachedTokens: 0,
-        outputTokens: 0,
-        reasoningTokens: 0,
-        totalTokens: 0,
-        latencyMs: 40,
-        estimatedCostUsd: 0,
-      },
-    };
-    return NextResponse.json(replayAnswer);
+    return NextResponse.json(
+      { error: 'Cached replay IDs are disabled; run a live trace first.' },
+      { status: 400 },
+    );
+  }
+
+  if (previousResponseId.length > 256 || question.length > 8000) {
+    return NextResponse.json(
+      { error: 'Follow-up inputs exceed allowed length limits.' },
+      { status: 400 },
+    );
   }
 
   if (!getSubqConfig()) {
@@ -58,7 +51,8 @@ export async function POST(req: NextRequest) {
 
   const liveAnswer = await askSavantFollowUp(previousResponseId, question);
   if (!liveAnswer.ok) {
-    return NextResponse.json({ error: liveAnswer.error }, { status: 502 });
+    const status = liveAnswer.code === 'INVALID_INPUT' ? 400 : 502;
+    return NextResponse.json({ error: liveAnswer.error }, { status });
   }
 
   return NextResponse.json(liveAnswer.data);

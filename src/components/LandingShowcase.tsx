@@ -4,11 +4,11 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { domMax, LazyMotion, MotionConfig, useReducedMotion } from 'motion/react';
 import * as m from 'motion/react-m';
+import type { LiveBenchmarkSpec } from '@/lib/preset-view-data';
 import { Navbar } from './Navbar';
-import type { LandingPresetItem } from '@/lib/preset-view-data';
 
 interface LandingShowcaseProps {
-  presets: LandingPresetItem[];
+  specs: LiveBenchmarkSpec[];
   subqOnline: boolean;
 }
 
@@ -20,23 +20,39 @@ const PREVIEW_LABELS: Record<string, string> = {
   'double-credit-refund-race': 'Ledger race',
 };
 
-export function LandingShowcase({ presets, subqOnline }: LandingShowcaseProps) {
+export function LandingShowcase({ specs, subqOnline }: LandingShowcaseProps) {
   const reduce = useReducedMotion();
-  const primaryItem = presets[0]!;
-  const primary = primaryItem.result;
+  const primary = specs[0]!;
+  const primaryChain = primary.liveResult?.analysis.causalChain ?? null;
+
   const [heroCommitIdx, setHeroCommitIdx] = useState(
-    Math.max(0, primary.analysis.causalChain.length - 1),
+    primaryChain ? Math.max(0, primaryChain.length - 1) : 0,
   );
   const [selectedPreviewIdx, setSelectedPreviewIdx] = useState(0);
 
-  const heroSlip =
-    primary.analysis.causalChain[heroCommitIdx] ?? primary.analysis.causalChain[0]!;
-  const heroSignal =
-    primaryItem.stackTrace.split('\n')[0]?.slice(0, 56) ?? primary.repoName;
+  const heroCommits = primaryChain
+    ? primaryChain.map((c) => ({
+        step: c.step,
+        title: c.title,
+        sha: c.sha,
+        file: c.file,
+        mechanism: c.mechanism,
+      }))
+    : primary.commitsPreview.map((c, i) => ({
+        step: i + 1,
+        title: c.title,
+        sha: c.sha,
+        file: c.author,
+        mechanism: `Commit ${c.sha} ingested on ${c.dateIso.slice(0, 10)}; queued for live SubQ Snap + Savant 4M analysis.`,
+      }));
 
-  const activePreview = (presets[selectedPreviewIdx] ?? primaryItem).result;
+  const clampedHeroIdx = Math.min(heroCommitIdx, Math.max(0, heroCommits.length - 1));
+  const heroSlip = heroCommits[clampedHeroIdx] ?? heroCommits[0];
+  const heroSignal = primary.stackTrace.split('\n')[0]?.slice(0, 56) ?? primary.repoName;
+
+  const activePreview = specs[selectedPreviewIdx] ?? primary;
+  const activeLive = activePreview.liveResult;
   const ragPct = Math.round(activePreview.ragBaseline.recall * 100);
-  const savantCount = activePreview.analysis.causalChain.length;
 
   return (
     <LazyMotion features={domMax} strict>
@@ -47,7 +63,7 @@ export function LandingShowcase({ presets, subqOnline }: LandingShowcaseProps) {
 
         <div className="flex min-h-screen flex-col bg-[var(--color-paper)] text-[var(--color-ink)]">
           <main id="main-content" tabIndex={-1} className="flex-1">
-            {/* 1. Felt Desk Hero (matching Hallmark Coral / Tilly exact composition) */}
+            {/* 1. Felt Desk Hero (Hallmark Coral stationery composition) */}
             <section
               id="top"
               aria-labelledby="hero-heading"
@@ -87,8 +103,8 @@ export function LandingShowcase({ presets, subqOnline }: LandingShowcaseProps) {
 
                   <p className="mt-4 text-[13px] text-[var(--color-muted)]">
                     {subqOnline
-                      ? 'Live SubQ Savant 4M API active. Zero chunking required.'
-                      : 'Runs on curated incident replays and public GitHub repos.'}
+                      ? 'Live SubQ Savant 4M key active. All traces execute against live SubQ endpoints.'
+                      : 'Configure SUBQ_API_KEY in .env.local to execute live multi-commit traces.'}
                   </p>
                 </div>
 
@@ -124,33 +140,31 @@ export function LandingShowcase({ presets, subqOnline }: LandingShowcaseProps) {
                       </span>
 
                       <div className="text-[12px] font-medium text-[var(--color-muted)]">
-                        SubQ Savant 4M
+                        {primary.liveResult ? 'Live SubQ Savant run' : 'Repository bundle'}
                       </div>
                       <div className="mt-0.5 font-mono text-[13px] font-medium text-[var(--color-print)]">
                         {primary.repoName}
                       </div>
 
                       <div className="mt-4 text-[18px] font-semibold tracking-[-0.025em] text-[var(--color-print)]">
-                        Trace{' '}
+                        Commits{' '}
                         <span className="fig text-[16px] font-normal">
-                          {primary.packedStats.includedCommitsCount}
+                          {primary.commitsCount}
                         </span>
                       </div>
                       <div className="mt-1 flex items-center gap-4 text-[12px] text-[var(--color-muted)]">
                         <span>
                           Packed{' '}
-                          <span className="fig">
-                            {(primary.packedStats.estimatedTokens / 1000).toFixed(1)}k
-                          </span>
+                          <span className="fig">{(primary.estimatedTokens / 1000).toFixed(1)}k</span>
                         </span>
                         <span>
-                          Files <span className="fig">{primary.packedStats.includedFilesCount}</span>
+                          Files <span className="fig">{primary.filesCount}</span>
                         </span>
                       </div>
 
                       <div className="mt-4 divide-y divide-[var(--color-rule)] border-y border-[var(--color-rule)]">
-                        {primary.analysis.causalChain.map((node, idx) => {
-                          const active = idx === heroCommitIdx;
+                        {heroCommits.map((node, idx) => {
+                          const active = idx === clampedHeroIdx;
                           return (
                             <button
                               key={node.sha}
@@ -181,18 +195,28 @@ export function LandingShowcase({ presets, subqOnline }: LandingShowcaseProps) {
 
                       <div className="mt-3 flex items-end justify-between gap-3">
                         <div className="text-[12px] text-[var(--color-muted)]">
-                          <span>Recall</span>{' '}
-                          <span className="fig font-semibold text-[var(--color-print)]">
-                            {primary.analysis.causalChain.length}/
-                            {primary.analysis.causalChain.length}
-                          </span>
+                          {primaryChain ? (
+                            <>
+                              <span>Savant</span>{' '}
+                              <span className="fig font-semibold text-[var(--color-print)]">
+                                {primaryChain.length}/{primaryChain.length}
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              <span>BM25 RAG</span>{' '}
+                              <span className="fig font-semibold text-[var(--color-print)]">
+                                {Math.round(primary.ragBaseline.recall * 100)}%
+                              </span>
+                            </>
+                          )}
                         </div>
 
                         <span
                           className="coral-stamp"
                           style={{ filter: 'url(#coral-press-grain)' }}
                         >
-                          Traced
+                          {primary.liveResult ? 'Traced' : 'Ready'}
                         </span>
                       </div>
                     </m.div>
@@ -204,7 +228,7 @@ export function LandingShowcase({ presets, subqOnline }: LandingShowcaseProps) {
                           Crash signal
                         </span>
                         <span className="rounded-[4px] border border-[var(--color-rule-2)] bg-[var(--color-paper)] px-2 py-0.5 text-[12px] font-medium text-[var(--color-ink-2)]">
-                          Step {heroSlip.step}
+                          Commit {heroSlip?.step ?? 1}
                         </span>
                       </div>
 
@@ -214,20 +238,22 @@ export function LandingShowcase({ presets, subqOnline }: LandingShowcaseProps) {
                     </div>
 
                     {/* Tucked Causal Reply Card */}
-                    <div className="stock relative w-full p-4 lg:absolute lg:bottom-0 lg:right-0 lg:w-[270px] lg:rotate-[2.5deg]">
-                      <div className="font-mono text-[12px] text-[var(--color-paid)]">
-                        {heroSlip.file}
+                    {heroSlip && (
+                      <div className="stock relative w-full p-4 lg:absolute lg:bottom-0 lg:right-0 lg:w-[270px] lg:rotate-[2.5deg]">
+                        <div className="font-mono text-[12px] text-[var(--color-paid)]">
+                          {heroSlip.file}
+                        </div>
+                        <p className="mt-1.5 text-[12.5px] leading-snug text-[var(--color-print)]">
+                          {heroSlip.mechanism}
+                        </p>
                       </div>
-                      <p className="mt-1.5 text-[12.5px] leading-snug text-[var(--color-print)]">
-                        {heroSlip.mechanism}
-                      </p>
-                    </div>
+                    )}
                   </div>
                 </div>
               </div>
             </section>
 
-            {/* 2. "What does Savant deliver?" Two-Sheet Switcher on Warm Paper */}
+            {/* 2. Target Repositories & Live Status Switcher */}
             <section
               aria-labelledby="receive-heading"
               className="border-b border-[var(--color-rule)] bg-[var(--color-paper)] py-16 md:py-24"
@@ -239,29 +265,28 @@ export function LandingShowcase({ presets, subqOnline }: LandingShowcaseProps) {
                       id="receive-heading"
                       className="text-[clamp(1.75rem,3vw,2.4rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[var(--color-ink)]"
                     >
-                      What does Savant deliver?
+                      Inspect real codebases, live.
                     </h2>
-                    <p className="mt-2.5 max-w-[50ch] text-[16px] leading-[1.55] text-[var(--color-ink-2)]">
-                      The full causal sequence and the minimal diff patch, ready before triage
-                      starts.
+                    <p className="mt-2.5 max-w-[52ch] text-[16px] leading-[1.55] text-[var(--color-ink-2)]">
+                      Every trace packs source files, commits, and crash logs into live SubQ API
+                      calls without pre-canned answers.
                     </p>
                   </div>
 
                   <div>
                     <div className="mb-1.5 text-[12px] font-medium text-[var(--color-muted)]">
-                      Incident preset
+                      Benchmark target
                     </div>
                     <div
                       className="groove flex flex-wrap p-[3px]"
                       role="tablist"
-                      aria-label="Preview incident preset"
+                      aria-label="Preview benchmark target"
                     >
-                      {presets.map((item, idx) => {
-                        const p = item.result;
+                      {specs.map((spec, idx) => {
                         const active = idx === selectedPreviewIdx;
                         return (
                           <button
-                            key={p.presetId}
+                            key={spec.id}
                             type="button"
                             role="tab"
                             aria-selected={active}
@@ -272,7 +297,7 @@ export function LandingShowcase({ presets, subqOnline }: LandingShowcaseProps) {
                                 : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'
                             }`}
                           >
-                            {PREVIEW_LABELS[p.presetId] ?? p.repoName}
+                            {PREVIEW_LABELS[spec.id] ?? spec.repoName}
                           </button>
                         );
                       })}
@@ -280,17 +305,16 @@ export function LandingShowcase({ presets, subqOnline }: LandingShowcaseProps) {
                   </div>
                 </div>
 
-                {/* Layered Two-Sheet Preview (clean editorial view, not a cramped dashboard) */}
+                {/* Layered Two-Sheet Preview (live telemetry when run, honest baseline scan otherwise) */}
                 <div className="relative mt-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-                  {/* Left Cotton Brief Sheet */}
                   <div className="stock min-w-0 p-6 sm:p-8 lg:col-span-7">
                     <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[var(--color-rule)] pb-4">
                       <div>
                         <span className="text-[12px] font-medium text-[var(--color-muted)]">
-                          Causal postmortem
+                          {activeLive ? 'Live SubQ Savant result' : 'Target specification'}
                         </span>
                         <h3 className="mt-1 text-[20px] font-semibold tracking-[-0.02em] text-[var(--color-print)]">
-                          {activePreview.analysis.incidentTitle}
+                          {activeLive ? activeLive.analysis.incidentTitle : activePreview.title}
                         </h3>
                       </div>
                       <code className="font-mono text-[12px] text-[var(--color-paid)]">
@@ -299,25 +323,34 @@ export function LandingShowcase({ presets, subqOnline }: LandingShowcaseProps) {
                     </div>
 
                     <p className="mt-4 max-w-[62ch] text-[14.5px] leading-[1.6] text-[var(--color-ink-2)]">
-                      {activePreview.analysis.rootCauseSummary}
+                      {activeLive ? activeLive.analysis.rootCauseSummary : activePreview.summary}
                     </p>
 
                     <div className="mt-6 space-y-2.5 border-t border-[var(--color-rule)] pt-4">
-                      {activePreview.analysis.causalChain.map((node) => (
+                      {(activeLive
+                        ? activeLive.analysis.causalChain.map((n) => ({
+                            step: `0${n.step}`,
+                            title: n.title,
+                            meta: `${n.sha} (${n.roleInChain})`,
+                          }))
+                        : activePreview.commitsPreview.map((c, idx) => ({
+                            step: `0${idx + 1}`,
+                            title: c.title,
+                            meta: `${c.sha} (${c.author})`,
+                          }))
+                      ).map((row) => (
                         <div
-                          key={node.sha}
+                          key={row.meta}
                           className="flex flex-wrap items-baseline justify-between gap-3 text-[13.5px]"
                         >
                           <div className="flex min-w-0 items-baseline gap-2.5">
                             <span className="fig text-[12px] font-medium text-[var(--color-muted)]">
-                              0{node.step}
+                              {row.step}
                             </span>
-                            <span className="font-medium text-[var(--color-ink)]">
-                              {node.title}
-                            </span>
+                            <span className="font-medium text-[var(--color-ink)]">{row.title}</span>
                           </div>
                           <span className="font-mono text-[12px] text-[var(--color-muted)]">
-                            {node.sha} ({node.roleInChain})
+                            {row.meta}
                           </span>
                         </div>
                       ))}
@@ -325,48 +358,69 @@ export function LandingShowcase({ presets, subqOnline }: LandingShowcaseProps) {
 
                     <div className="mt-7 flex flex-wrap items-center gap-4">
                       <Link
-                        href={`/workbench?preset=${encodeURIComponent(activePreview.presetId)}`}
+                        href={`/workbench?preset=${encodeURIComponent(activePreview.id)}`}
                         className="btn btn-ink whitespace-nowrap text-[14px] no-underline"
                       >
-                        Inspect full trace in workbench
+                        Run live trace in workbench
                       </Link>
                       <span className="fig text-[13px] text-[var(--color-muted)]">
-                        Savant {savantCount}/{savantCount} vs. RAG {ragPct}%
+                        {activeLive
+                          ? `Live Savant ${activeLive.analysis.causalChain.length} linked (${(activeLive.usage.latencyMs / 1000).toFixed(1)}s)`
+                          : `Top-5 BM25 RAG recall ${ragPct}%`}
                       </span>
                     </div>
                   </div>
 
-                  {/* Right Overlapping Fix Patch Sheet */}
+                  {/* Right Sheet: Live Fix Diff (when run) OR Live BM25 Shards & Stack Signal */}
                   <div className="stock min-w-0 p-6 sm:p-7 lg:col-span-5 lg:mt-6">
-                    <div className="flex items-start justify-between gap-3 border-b border-[var(--color-rule)] pb-4">
-                      <div>
-                        <span className="text-[12px] font-medium text-[var(--color-muted)]">
-                          Generated fix
-                        </span>
-                        <div className="mt-1 font-mono text-[13px] font-medium text-[var(--color-print)]">
-                          {activePreview.analysis.patch.targetFile}
+                    {activeLive ? (
+                      <>
+                        <div className="flex items-start justify-between gap-3 border-b border-[var(--color-rule)] pb-4">
+                          <div>
+                            <span className="text-[12px] font-medium text-[var(--color-muted)]">
+                              Generated live patch
+                            </span>
+                            <div className="mt-1 font-mono text-[13px] font-medium text-[var(--color-print)]">
+                              {activeLive.analysis.patch.targetFile}
+                            </div>
+                          </div>
+                          <span className="coral-stamp">Live</span>
                         </div>
-                      </div>
-                      <span className="coral-stamp">Ready</span>
-                    </div>
-
-                    <p className="mt-4 text-[13.5px] leading-[1.55] text-[var(--color-ink-2)]">
-                      {activePreview.analysis.patch.explanation}
-                    </p>
-
-                    <pre className="mt-4 max-h-48 overflow-auto rounded-[6px] border border-[var(--color-rule)] bg-[var(--color-paper)] p-3.5 font-mono text-[12px] leading-[1.6] text-[var(--color-print)]">
-                      {activePreview.analysis.patch.unifiedDiff.split('\n').slice(0, 10).join('\n')}
-                    </pre>
+                        <p className="mt-4 text-[13.5px] leading-[1.55] text-[var(--color-ink-2)]">
+                          {activeLive.analysis.patch.explanation}
+                        </p>
+                        <pre className="mt-4 max-h-48 overflow-auto rounded-[6px] border border-[var(--color-rule)] bg-[var(--color-paper)] p-3.5 font-mono text-[12px] leading-[1.6] text-[var(--color-print)]">
+                          {activeLive.analysis.patch.unifiedDiff.split('\n').slice(0, 10).join('\n')}
+                        </pre>
+                      </>
+                    ) : (
+                      <>
+                        <div className="flex items-start justify-between gap-3 border-b border-[var(--color-rule)] pb-4">
+                          <div>
+                            <span className="text-[12px] font-medium text-[var(--color-muted)]">
+                              Chunked BM25 baseline
+                            </span>
+                            <div className="mt-1 font-mono text-[13px] font-medium text-[var(--color-print)]">
+                              {activePreview.ragBaseline.missedCulpritShas.length} commits missed
+                            </div>
+                          </div>
+                          <span className="coral-stamp">{ragPct}%</span>
+                        </div>
+                        <p className="mt-4 text-[13.5px] leading-[1.55] text-[var(--color-ink-2)]">
+                          {activePreview.ragBaseline.explanation}
+                        </p>
+                        <pre className="mt-4 max-h-48 overflow-auto rounded-[6px] border border-[var(--color-rule)] bg-[var(--color-paper)] p-3.5 font-mono text-[12px] leading-[1.6] text-[var(--color-print)]">
+                          {activePreview.stackTrace}
+                        </pre>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
             </section>
 
-            {/* 3. Dark Ink Board Band ("Why chunked RAG misses what Savant sees") */}
-            <section
-              aria-labelledby="board-heading"
-              className="board py-16 md:py-24"
-            >
+            {/* 3. Dark Ink Board Band */}
+            <section aria-labelledby="board-heading" className="board py-16 md:py-24">
               <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-12 px-4 md:grid-cols-12 md:px-10">
                 <div className="min-w-0 md:col-span-6">
                   <div className="fig text-[clamp(2.75rem,6vw,4.5rem)] font-semibold leading-[0.9] tracking-[-0.05em] text-[var(--color-board-type)]">
@@ -380,8 +434,8 @@ export function LandingShowcase({ presets, subqOnline }: LandingShowcaseProps) {
                   </h2>
                   <p className="mt-4 max-w-[48ch] text-[15.5px] leading-[1.6] text-[var(--color-board-type)] opacity-80">
                     Top-K retrieval stops at the commit that mentions your crash string. Reading
-                    code and history together surfaces the config flip and queue multiplier from
-                    weeks earlier.
+                    code and history together surfaces config shifts and capacity changes from weeks
+                    earlier.
                   </p>
                 </div>
 
@@ -389,35 +443,37 @@ export function LandingShowcase({ presets, subqOnline }: LandingShowcaseProps) {
                   <div className="board-card p-6 sm:p-8">
                     <div className="flex items-baseline justify-between border-b border-[var(--color-rule)] pb-4">
                       <span className="text-[16px] font-semibold text-[var(--color-print)]">
-                        Recall benchmark
+                        Baseline vs. Live Savant
                       </span>
-                      <span className="text-[13px] font-medium text-[var(--color-muted)]">
-                        Across 3 curated incidents
+                      <span className="fig text-[13px] font-medium text-[var(--color-muted)]">
+                        {specs.length} repositories
                       </span>
                     </div>
 
                     <div className="mt-4 divide-y divide-[var(--color-rule)]">
-                      {presets.map(({ result: p }) => (
+                      {specs.map((spec) => (
                         <div
-                          key={p.presetId}
+                          key={spec.id}
                           className="flex items-center justify-between gap-4 py-3 text-[13.5px]"
                         >
                           <div className="min-w-0">
                             <div className="font-mono text-[12.5px] font-medium text-[var(--color-print)]">
-                              {p.repoName}
+                              {spec.repoName}
                             </div>
                             <div className="text-[12.5px] text-[var(--color-muted)]">
-                              RAG missed {p.ragBaseline.missedCulpritShas.length} commits
+                              BM25 missed {spec.ragBaseline.missedCulpritShas.length} culprit commits
                             </div>
                           </div>
                           <div className="fig shrink-0 text-right">
-                            <span className="font-semibold text-[var(--color-paid)]">
-                              {p.analysis.causalChain.length}/{p.analysis.causalChain.length}
-                            </span>
-                            <span className="mx-2 text-[var(--color-rule-2)]">/</span>
-                            <span className="text-[var(--color-muted)]">
-                              {Math.round(p.ragBaseline.recall * 100)}%
-                            </span>
+                            {spec.liveResult ? (
+                              <span className="font-semibold text-[var(--color-paid)]">
+                                {spec.liveResult.analysis.causalChain.length} linked
+                              </span>
+                            ) : (
+                              <span className="text-[var(--color-muted)]">
+                                {Math.round(spec.ragBaseline.recall * 100)}% RAG
+                              </span>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -428,7 +484,7 @@ export function LandingShowcase({ presets, subqOnline }: LandingShowcaseProps) {
                         href="/workbench"
                         className="btn btn-ink whitespace-nowrap text-[14px] no-underline"
                       >
-                        Try live workbench
+                        Run live workbench
                       </Link>
                       <Link
                         href="/pipeline"

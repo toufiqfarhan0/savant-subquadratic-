@@ -14,12 +14,6 @@ interface FixAndFollowUpPanelProps {
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
-const SUGGESTED_QUESTIONS = [
-  'Which other files in this repository could violate the same invariant?',
-  'Explain why each historical commit looked safe in code review on its own.',
-  'List a 3-step rollout plan for this patch.',
-];
-
 function renderFormattedText(text: string) {
   const tokens = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
   return tokens.map((part, idx) => {
@@ -79,6 +73,9 @@ export function FixAndFollowUpPanel({ patch, responseId }: FixAndFollowUpPanelPr
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const canFollowUp =
+    currentRespId.trim().length > 0 && !currentRespId.startsWith('replay_');
+
   useEffect(() => {
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
@@ -98,7 +95,7 @@ export function FixAndFollowUpPanel({ patch, responseId }: FixAndFollowUpPanelPr
 
   async function sendQuestion(promptText: string) {
     const trimmed = promptText.trim();
-    if (!trimmed || asking) return;
+    if (!trimmed || asking || !canFollowUp) return;
     setAsking(true);
     setErrorMsg(null);
     try {
@@ -235,34 +232,25 @@ export function FixAndFollowUpPanel({ patch, responseId }: FixAndFollowUpPanelPr
               Follow-up queries
             </h2>
             <span className="rounded-[4px] border border-[var(--color-rule-2)] bg-[var(--color-paper)] px-2.5 py-1 text-[12px] font-medium text-[var(--color-muted)]">
-              State cached via <code className="font-mono">previous_response_id</code>
+              Chained via <code className="font-mono">previous_response_id</code>
             </span>
           </div>
           <p className="mt-2.5 text-[14px] text-[var(--color-ink-2)]">
-            Resumes{' '}
-            <code className="font-mono text-[13px] text-[var(--color-paid)]">
-              {currentRespId.slice(0, 22)}...
-            </code>{' '}
-            without re-uploading the repository.
+            {canFollowUp ? (
+              <>
+                Resumes live server state{' '}
+                <code className="font-mono text-[13px] text-[var(--color-paid)]">
+                  {currentRespId.slice(0, 26)}...
+                </code>{' '}
+                without re-uploading the repository.
+              </>
+            ) : (
+              'Run a live trace first to unlock stateful follow-up queries on the cached repository.'
+            )}
           </p>
 
-          <div className="mt-4 flex flex-col gap-2.5">
-            {SUGGESTED_QUESTIONS.map((sq) => (
-              <button
-                key={sq}
-                type="button"
-                aria-disabled={asking}
-                disabled={asking}
-                onClick={() => sendQuestion(sq)}
-                className="stock-action min-h-[44px] w-full justify-start px-4 py-2.5 text-left text-[13px]"
-              >
-                {sq}
-              </button>
-            ))}
-          </div>
-
           {thread.length > 0 && (
-            <div className="mt-4 max-h-64 divide-y divide-[var(--color-rule)] overflow-y-auto overscroll-contain rounded-[6px] border border-[var(--color-rule)] bg-[var(--color-paper)]">
+            <div className="mt-4 max-h-72 divide-y divide-[var(--color-rule)] overflow-y-auto overscroll-contain rounded-[6px] border border-[var(--color-rule)] bg-[var(--color-paper)]">
               {thread.map((turn, i) => (
                 <m.div
                   key={`turn-${i}`}
@@ -321,16 +309,17 @@ export function FixAndFollowUpPanel({ patch, responseId }: FixAndFollowUpPanelPr
             id="followup-question-input"
             name="followupQuestion"
             type="text"
+            disabled={!canFollowUp || asking}
             value={question}
             aria-invalid={Boolean(errorMsg)}
             aria-describedby={errorMsg ? 'followup-error' : undefined}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ask about affected files, commits, or rollout steps..."
+            placeholder="Ask SubQ Savant a follow-up question about files, commits, or rollout..."
             className="coral-input flex-1 text-[14px]"
           />
           <button
             type="submit"
-            disabled={asking || question.trim().length === 0}
+            disabled={!canFollowUp || asking || question.trim().length === 0}
             className="btn btn-ink btn-compact min-h-[48px] px-5 text-[14px]"
           >
             <PaperPlaneRight size={15} weight="fill" aria-hidden="true" />

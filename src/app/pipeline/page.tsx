@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
-import { buildLandingPresetItems } from '@/lib/preset-view-data';
+import { buildLiveBenchmarkSpecs } from '@/lib/preset-view-data';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,14 +9,14 @@ const STAGES = [
     step: '01',
     title: 'Commit pre-triage in SubQ Snap',
     detail:
-      'SubQ Snap 1.3 scans up to 35 recent commit diffs alongside the failing crash trace, scoring suspicious mutations before full synthesis begins.',
+      'SubQ Snap 1.3 scans recent commit diffs alongside the failing crash trace, scoring suspicious mutations before full synthesis begins.',
     endpoint: '/v1/systemone',
   },
   {
     step: '02',
-    title: 'Single-shot 4M ingest in Savant',
+    title: 'Single-shot ingest in Savant',
     detail:
-      'Instead of sharding source files into 512-token RAG fragments, SubQ Savant 1.4 packs full source files and commit history into one 4M-token context.',
+      'Instead of sharding source files into isolated RAG fragments, SubQ Savant 1.4 packs full source files and commit history into a unified 4M-token context.',
     endpoint: '/v1/responses',
   },
   {
@@ -29,7 +29,7 @@ const STAGES = [
 ];
 
 export default function PipelinePage() {
-  const replays = buildLandingPresetItems().map((item) => item.result);
+  const specs = buildLiveBenchmarkSpecs();
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--color-paper)] text-[var(--color-ink)]">
@@ -45,8 +45,8 @@ export default function PipelinePage() {
             How single-shot context replaces chunked RAG.
           </h1>
           <p className="mt-4 max-w-[54ch] text-[16px] leading-[1.55] text-[var(--color-ink-2)]">
-            Multi-commit failures span unrelated files weeks apart. ChronoTrace combines fast diff
-            triage with SubQ Savant’s 4M-token context window.
+            Multi-commit failures span unrelated files weeks apart. ChronoTrace combines live diff
+            pre-scoring with SubQ Savant’s 4M-token context window.
           </p>
           <div className="mt-7">
             <Link href="/workbench" className="btn btn-ink whitespace-nowrap text-[14px] no-underline">
@@ -57,7 +57,10 @@ export default function PipelinePage() {
       </section>
 
       <main id="main-content" tabIndex={-1} className="flex-1">
-        <section aria-labelledby="stages-heading" className="border-b border-[var(--color-rule)] py-14 md:py-20">
+        <section
+          aria-labelledby="stages-heading"
+          className="border-b border-[var(--color-rule)] py-14 md:py-20"
+        >
           <div className="mx-auto max-w-[1440px] px-4 md:px-10">
             <h2
               id="stages-heading"
@@ -97,11 +100,11 @@ export default function PipelinePage() {
               id="benchmark-heading"
               className="text-[clamp(1.6rem,2.6vw,2.1rem)] font-semibold tracking-[-0.03em] text-[var(--color-board-type)]"
             >
-              Benchmark across curated incidents
+              Live runs vs. Chunked BM25 baseline
             </h2>
             <p className="mt-2 max-w-[56ch] text-[15px] text-[var(--color-board-type)] opacity-80">
-              Empirical comparison between SubQ Savant 4M full-context ingestion and Top-5 chunked
-              BM25 retrieval on the same repository snapshots.
+              Empirical Top-5 BM25 retrieval scores computed on every repository bundle alongside live
+              measured SubQ Savant runs.
             </p>
 
             <div className="board-card mt-8 overflow-x-auto">
@@ -110,32 +113,34 @@ export default function PipelinePage() {
                   <tr className="border-b border-[var(--color-rule)] text-[13px] text-[var(--color-muted)]">
                     <th className="px-6 py-4 font-medium">Repository</th>
                     <th className="px-6 py-4 font-medium">Packed tokens</th>
-                    <th className="px-6 py-4 font-medium">Savant recall</th>
-                    <th className="px-6 py-4 font-medium">Top-5 RAG recall</th>
+                    <th className="px-6 py-4 font-medium">Top-5 BM25 recall</th>
+                    <th className="px-6 py-4 font-medium">Live Savant result</th>
                     <th className="px-6 py-4 font-medium">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--color-rule)]">
-                  {replays.map((item) => (
-                    <tr key={item.presetId}>
+                  {specs.map((spec) => (
+                    <tr key={spec.id}>
                       <td className="px-6 py-4 font-mono text-[13px] font-medium text-[var(--color-print)]">
-                        {item.repoName}
+                        {spec.repoName}
                       </td>
                       <td className="fig px-6 py-4 text-[var(--color-ink-2)]">
-                        {item.packedStats.estimatedTokens.toLocaleString()}
-                      </td>
-                      <td className="fig px-6 py-4 font-semibold text-[var(--color-paid)]">
-                        {item.analysis.causalChain.length}/{item.analysis.causalChain.length}
+                        {spec.estimatedTokens.toLocaleString()}
                       </td>
                       <td className="fig px-6 py-4 text-[var(--color-muted)]">
-                        {Math.round(item.ragBaseline.recall * 100)}%
+                        {Math.round(spec.ragBaseline.recall * 100)}%
+                      </td>
+                      <td className="fig px-6 py-4 font-semibold text-[var(--color-paid)]">
+                        {spec.liveResult
+                          ? `${spec.liveResult.analysis.causalChain.length} linked (${(spec.liveResult.usage.latencyMs / 1000).toFixed(1)}s)`
+                          : 'Not run yet'}
                       </td>
                       <td className="px-6 py-4">
                         <Link
-                          href={`/workbench?preset=${encodeURIComponent(item.presetId)}`}
+                          href={`/workbench?preset=${encodeURIComponent(spec.id)}`}
                           className="inline-flex min-h-[44px] items-center text-[13px] font-medium text-[var(--color-print)] underline decoration-[var(--color-rule-2)] hover:decoration-[var(--color-accent-2)]"
                         >
-                          Open dossier
+                          {spec.liveResult ? 'View in workbench' : 'Run live trace'}
                         </Link>
                       </td>
                     </tr>

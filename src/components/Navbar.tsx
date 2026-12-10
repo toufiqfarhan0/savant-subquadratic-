@@ -1,15 +1,13 @@
 'use client';
 
-import { memo, useRef } from 'react';
+import { memo } from 'react';
 import Link from 'next/link';
 import { DownloadSimple } from '@phosphor-icons/react';
-import * as m from 'motion/react-m';
 
 interface NavbarProps {
   activeRoute: 'home' | 'workbench' | 'pipeline';
   showWorkbenchControls?: boolean;
-  demoOnly?: boolean;
-  onToggleDemoOnly?: (next: boolean) => void;
+  subqOnline?: boolean;
   hasTraceResult?: boolean;
   onExportMarkdown?: () => void;
 }
@@ -23,32 +21,10 @@ const NAV_LINKS = [
 export const Navbar = memo(function Navbar({
   activeRoute,
   showWorkbenchControls = false,
-  demoOnly = true,
-  onToggleDemoOnly,
+  subqOnline = false,
   hasTraceResult = false,
   onExportMarkdown,
 }: NavbarProps) {
-  const modeRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const options = [
-    { key: 'live', label: 'Live API', shortLabel: 'Live', value: false },
-    { key: 'replay', label: 'Cached', shortLabel: 'Cached', value: true },
-  ] as const;
-
-  function handleModeKeyDown(idx: number, e: React.KeyboardEvent<HTMLButtonElement>) {
-    if (!onToggleDemoOnly) return;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-      e.preventDefault();
-      const next = (idx + 1) % options.length;
-      onToggleDemoOnly(options[next]!.value);
-      modeRefs.current[next]?.focus();
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      const prev = (idx - 1 + options.length) % options.length;
-      onToggleDemoOnly(options[prev]!.value);
-      modeRefs.current[prev]?.focus();
-    }
-  }
-
   return (
     <header className="relative z-20">
       <div className="mx-auto flex min-h-[76px] max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 md:flex-nowrap md:px-10 md:py-0">
@@ -80,44 +56,21 @@ export const Navbar = memo(function Navbar({
             })}
           </nav>
 
-          {showWorkbenchControls && onToggleDemoOnly && onExportMarkdown ? (
+          {showWorkbenchControls && onExportMarkdown ? (
             <>
-              <div
-                className="groove relative flex items-center p-[3px]"
-                role="radiogroup"
-                aria-label="Execution mode"
+              <span
+                role="status"
+                className="stock-flat inline-flex min-h-[44px] items-center gap-2 px-3 text-[13px] font-medium text-[var(--color-ink-2)]"
               >
-                {options.map((opt, idx) => {
-                  const active = demoOnly === opt.value;
-                  return (
-                    <button
-                      key={opt.key}
-                      ref={(el) => {
-                        modeRefs.current[idx] = el;
-                      }}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      onClick={() => onToggleDemoOnly(opt.value)}
-                      onKeyDown={(e) => handleModeKeyDown(idx, e)}
-                      className={`relative z-10 min-h-[44px] cursor-pointer whitespace-nowrap px-3 text-[13px] font-medium transition-colors sm:px-3.5 ${
-                        active ? 'text-[var(--color-ink)]' : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'
-                      }`}
-                    >
-                      {active && (
-                        <m.span
-                          layoutId="coral-mode-pill"
-                          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                          className="stock absolute inset-0 -z-10 rounded-[7px]"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span className="sm:hidden">{opt.shortLabel}</span>
-                      <span className="hidden sm:inline">{opt.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 rounded-full"
+                  style={{
+                    backgroundColor: subqOnline ? 'var(--color-success)' : 'var(--color-error)',
+                  }}
+                />
+                <span>{subqOnline ? 'Live SubQ API' : 'API key required'}</span>
+              </span>
 
               <button
                 type="button"
@@ -135,7 +88,7 @@ export const Navbar = memo(function Navbar({
               href="/workbench"
               className="stock-action stock-action-compact hidden whitespace-nowrap text-[14px] no-underline sm:inline-flex"
             >
-              Launch app
+              Open workbench
             </Link>
           )}
         </div>

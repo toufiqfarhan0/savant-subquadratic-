@@ -1,5 +1,6 @@
 import { ChronoTraceApp } from '@/components/ChronoTraceApp';
-import { buildPresetSummaries, buildReplayResult } from '@/lib/preset-view-data';
+import { getRecordedLiveRun } from '@/lib/live-run-store';
+import { buildLiveBenchmarkSpecs, buildPresetSummaries } from '@/lib/preset-view-data';
 import { getSubqConfig } from '@/lib/subq-client';
 
 export const dynamic = 'force-dynamic';
@@ -12,11 +13,17 @@ export default async function WorkbenchPage({ searchParams }: WorkbenchPageProps
   const params = await searchParams;
   const subqOnline = Boolean(getSubqConfig());
   const presets = buildPresetSummaries();
-  const initialResult = buildReplayResult(params.preset);
+  const specs = buildLiveBenchmarkSpecs();
+  const initialPresetId = presets.some((p) => p.id === params.preset)
+    ? params.preset
+    : presets[0]?.id;
+  const initialResult = initialPresetId ? getRecordedLiveRun(initialPresetId) : null;
 
   return (
     <ChronoTraceApp
       presets={presets}
+      specs={specs}
+      initialPresetId={initialPresetId}
       initialResult={initialResult}
       subqOnline={subqOnline}
     />

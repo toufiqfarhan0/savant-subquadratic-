@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { estimateTokens, packContext } from '@/lib/repo-packer';
 import { runRagBaseline } from '@/lib/rag-baseline';
-import { mergeSnapScores, parseSavantAnalysisJson } from '@/lib/subq-parsers';
+import {
+  extractSnapProbability,
+  extractSubqResponseParts,
+  mergeSnapScores,
+  parseSavantAnalysisJson,
+} from '@/lib/subq-parsers';
 import type { IncidentInput } from '@/types/chronotrace';
 
 function makePlantedIncident(): IncidentInput {
@@ -221,5 +226,34 @@ describe('subq-parsers (strict validation without unsafe casts)', () => {
     expect(merged[0]?.suspicion).toBe(1);
     const docs = merged.find((m) => m.sha === 'd900e11');
     expect(docs?.suspicion).toBe(0);
+  });
+
+  it('extractSubqResponseParts enforces non-failed status and computes token cost accurately', () => {
+    const failed = extractSubqResponseParts({ id: 'resp_1', status: 'failed', output: [] });
+    expect(failed).toBeNull();
+
+    const ok = extractSubqResponseParts({
+      id: 'resp_live_123',
+      status: 'completed',
+      conversation: { id: 'conv_abc' },
+      output: [
+        { type: 'reasoning', content: [{ type: 'reasoning_text', text: 'checked invariants' }] },
+        { type: 'message', content: [{ type: 'output_text', text: '{"ok":true}' }] },
+      ],
+      usage: {
+        input_tokens: 1_000_000,
+        output_tokens: 200_000,
+        total_tokens: 1_200_000,
+        input_tokens_details: { cached_tokens: 500_000 },
+        output_tokens_details: { reasoning_tokens: 50_000 },
+      },
+    });
+    expect(ok).not.toBeNull();
+    expect(ok?.conversationId).toBe('conv_abc');
+    expect(ok?.reasoningText).toBe('checked invariants');
+    expect(ok?.usage.cachedTokens).toBe(500_000);
+    // 500K uncached * $0.10/M ($0.05) + 500K cached * $0.01/M ($0.005) + 200K out * $0.50/M ($0.10) = $0.155
+    expect(ok?.usage.estimatedCostUsd).toBe(0.155);
+    expect(extractSnapProbability({ answers: { contributed: { noul: 1.5 } } }, 'contributed')).toBe(1);
   });
 });
