@@ -1,0 +1,87 @@
+$ node verify/check.mjs
+mutate budget-state
+files src/lib/budget-state.mjs
+planted 55 edits, every one this command can make here.
+killed    42 (1 by a timeout). The check failed on a planted defect.
+survived  13. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     42 of 55 caught of the defects that ran, 76.4%. Without the 1 that only ran out of time: 41 of 55, 74.5%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/budget-state.mjs:4  condition: !Number.isInteger(maxTokens) || maxTokens < 1 || maxTokens > SAVANT_WINDOW_LIMIT becomes false
+  src/lib/budget-state.mjs:4  operand: delete !Number.isInteger(maxTokens) ||
+  src/lib/budget-state.mjs:4  operand: delete || maxTokens < 1
+  src/lib/budget-state.mjs:4  operand: delete || maxTokens > SAVANT_WINDOW_LIMIT
+  src/lib/budget-state.mjs:4  logic: || becomes &&
+  src/lib/budget-state.mjs:4  compare: < becomes <=
+  src/lib/budget-state.mjs:4  number: 1 becomes 0
+  src/lib/budget-state.mjs:4  logic: || becomes &&
+  src/lib/budget-state.mjs:4  compare: > becomes >=
+  src/lib/budget-state.mjs:5  throw: delete throw new Error(`Invalid maxTokens: ${String(maxTokens)}`);
+  src/lib/budget-state.mjs:5  throw: throw new Error(`Invalid maxTokens: ${String(maxTokens)}`); becomes return maxTokens;
+  src/lib/budget-state.mjs:9  number: 0 becomes 1
+  src/lib/budget-state.mjs:19  operand: delete !Number.isInteger(itemTokens) ||
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/lib/budget-state.mjs:4  condition: !Number.isInteger(maxTokens) || maxTokens < 1 || maxTokens > SAVANT_WINDOW_LIMIT becomes true. exit 2
+  survived  src/lib/budget-state.mjs:4  condition: !Number.isInteger(maxTokens) || maxTokens < 1 || maxTokens > SAVANT_WINDOW_LIMIT becomes false
+  survived  src/lib/budget-state.mjs:4  operand: delete !Number.isInteger(maxTokens) ||
+  survived  src/lib/budget-state.mjs:4  operand: delete || maxTokens < 1
+  survived  src/lib/budget-state.mjs:4  operand: delete || maxTokens > SAVANT_WINDOW_LIMIT
+  survived  src/lib/budget-state.mjs:4  logic: || becomes &&
+  survived  src/lib/budget-state.mjs:4  compare: < becomes <=
+  survived  src/lib/budget-state.mjs:4  number: 1 becomes 0
+  survived  src/lib/budget-state.mjs:4  logic: || becomes &&
+  survived  src/lib/budget-state.mjs:4  compare: > becomes >=
+  survived  src/lib/budget-state.mjs:5  throw: delete throw new Error(`Invalid maxTokens: ${String(maxTokens)}`);
+  survived  src/lib/budget-state.mjs:5  throw: throw new Error(`Invalid maxTokens: ${String(maxTokens)}`); becomes return maxTokens;
+  survived  src/lib/budget-state.mjs:9  number: 0 becomes 1
+  killed    src/lib/budget-state.mjs:10  word: 'open' becomes 'full'. exit 1
+  killed    src/lib/budget-state.mjs:10  word: 'open' becomes 'sealed'. exit 1
+  killed    src/lib/budget-state.mjs:11  number: 0 becomes 1. exit 1
+  killed    src/lib/budget-state.mjs:16  condition: state.status !== 'open' becomes true. exit 1
+  killed    src/lib/budget-state.mjs:16  condition: state.status !== 'open' becomes false. exit 1
+  killed    src/lib/budget-state.mjs:16  compare: !== becomes ===. exit 1
+  killed    src/lib/budget-state.mjs:16  word: 'open' becomes 'full'. exit 1
+  killed    src/lib/budget-state.mjs:16  word: 'open' becomes 'sealed'. exit 1
+  killed    src/lib/budget-state.mjs:17  throw: delete throw new Error('Cannot allocate into finalized budget');. exit 1
+  killed    src/lib/budget-state.mjs:17  throw: throw new Error('Cannot allocate into finalized budget'); becomes return state;. exit 1
+  killed    src/lib/budget-state.mjs:19  condition: !Number.isInteger(itemTokens) || itemTokens < 1 becomes true. exit 1
+  killed    src/lib/budget-state.mjs:19  condition: !Number.isInteger(itemTokens) || itemTokens < 1 becomes false. exit 1
+  survived  src/lib/budget-state.mjs:19  operand: delete !Number.isInteger(itemTokens) ||
+  killed    src/lib/budget-state.mjs:19  operand: delete || itemTokens < 1. exit 1
+  killed    src/lib/budget-state.mjs:19  logic: || becomes &&. exit 1
+  killed    src/lib/budget-state.mjs:19  compare: < becomes <=. exit 1
+  killed    src/lib/budget-state.mjs:19  number: 1 becomes 0. exit 1
+  killed    src/lib/budget-state.mjs:20  throw: delete throw new Error('itemTokens must be a positive integer');. exit 1
+  killed    src/lib/budget-state.mjs:20  throw: throw new Error('itemTokens must be a positive integer'); becomes return state;. exit 1
+  killed    src/lib/budget-state.mjs:22  condition: state.usedTokens + itemTokens > state.maxTokens becomes true. exit 1
+  killed    src/lib/budget-state.mjs:22  condition: state.usedTokens + itemTokens > state.maxTokens becomes false. exit 1
+  killed    src/lib/budget-state.mjs:22  arithmetic: + becomes -. exit 1
+  killed    src/lib/budget-state.mjs:22  compare: > becomes >=. exit 1
+  killed    src/lib/budget-state.mjs:23  throw: delete throw new Error('Item exceeds remaining token budget');. exit 1
+  killed    src/lib/budget-state.mjs:23  throw: throw new Error('Item exceeds remaining token budget'); becomes return state;. exit 1
+  killed    src/lib/budget-state.mjs:25  arithmetic: + becomes -. timed out after 10 s
+  killed    src/lib/budget-state.mjs:29  arithmetic: + becomes -. exit 1
+  killed    src/lib/budget-state.mjs:29  number: 1 becomes 0. exit 1
+  killed    src/lib/budget-state.mjs:30  compare: === becomes !==. exit 1
+  killed    src/lib/budget-state.mjs:30  word: 'full' becomes 'open'. exit 1
+  killed    src/lib/budget-state.mjs:30  word: 'full' becomes 'sealed'. exit 1
+  killed    src/lib/budget-state.mjs:30  word: 'open' becomes 'full'. exit 1
+  killed    src/lib/budget-state.mjs:30  word: 'open' becomes 'sealed'. exit 1
+  killed    src/lib/budget-state.mjs:35  condition: state.status === 'sealed' becomes true. exit 1
+  killed    src/lib/budget-state.mjs:35  condition: state.status === 'sealed' becomes false. exit 1
+  killed    src/lib/budget-state.mjs:35  compare: === becomes !==. exit 1
+  killed    src/lib/budget-state.mjs:35  word: 'sealed' becomes 'open'. exit 1
+  killed    src/lib/budget-state.mjs:35  word: 'sealed' becomes 'full'. exit 1
+  killed    src/lib/budget-state.mjs:36  throw: delete throw new Error('Budget already sealed');. exit 1
+  killed    src/lib/budget-state.mjs:36  throw: throw new Error('Budget already sealed'); becomes return state;. exit 1
+  killed    src/lib/budget-state.mjs:40  word: 'sealed' becomes 'open'. exit 1
+  killed    src/lib/budget-state.mjs:40  word: 'sealed' becomes 'full'. exit 1

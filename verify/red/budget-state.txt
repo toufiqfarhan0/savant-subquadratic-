@@ -1,0 +1,8 @@
+# made by 100x verify mutate
+# command: node verify/check.mjs
+# defect: src/lib/budget-state.mjs:4 condition: !Number.isInteger(maxTokens) || maxTokens < 1 || maxTokens > SAVANT_WINDOW_LIMIT becomes true
+# exit: 2
+# digest: 1b6e897285fa6436
+FAIL  budget-state. a planted defect made the check fail at src/lib/budget-state.mjs:4: condition: !Number.isInteger(maxTokens) || maxTokens < 1 || maxTokens > SAVANT_WINDOW_LIMIT becomes true (exit 2)
+The model cannot be read.
+  init threw: Invalid maxTokens: 3
