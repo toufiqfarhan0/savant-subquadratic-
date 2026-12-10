@@ -19,3 +19,4 @@ ts	id	event	commit	hash	note	result
 2026-12-10T09:53:03Z	waived-src-lib-preset-view-data-ts	waive	fd62748		Pure server-side view presenter aggregating live benchmark specs and BM25 baselines verified by Vitest	waived
 2026-12-10T09:53:07Z	budget-state	run	fd62748	ad98ed4517e4bed9	exit 0, 0.3 s	holds
 2026-12-10T09:53:50Z	budget-state	mutate	fd62748	ad98ed4517e4bed9	killed 43 (1 by a timeout), survived 12, invalid 0. 55 planted. Report in verify/mutation/budget-state.txt	killed 43 of 55
+2026-12-10T10:50:44Z	budget-state	run	cf4072c	ad98ed4517e4bed9	exit 0, 0.5 s	holds

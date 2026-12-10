@@ -29,11 +29,24 @@ async function run() {
   const html = await homeRes.text();
   assert.ok(html.includes('Find the commit behind the crash.'), 'SSR HTML should render Coral hero headline');
   assert.ok(html.includes('href="/workbench"'), 'Landing page should link to dedicated /workbench route');
+  assert.ok(html.includes('href="/how-it-works"'), 'Landing page should link to /how-it-works route');
   assert.ok(html.includes('href="/pipeline"'), 'Landing page should link to /pipeline route');
   assert.ok(html.includes('Skip to main content'), 'SSR HTML should include WCAG skip link');
   assert.ok(!html.includes('animate-pulse'), 'SSR HTML must not contain animate-pulse slop');
   assert.ok(!html.includes('CACHED REPLAY'), 'SSR HTML must not contain stale CACHED REPLAY copy');
   assert.ok(!html.includes('sk-'), 'SSR HTML must never leak API keys');
+
+  const howRes = await fetch(`${BASE_URL}/how-it-works`);
+  assert.equal(howRes.status, 200, 'GET /how-it-works should return 200');
+  const howHtml = await howRes.text();
+  assert.ok(howHtml.includes('How one 4M-token pass replaces fragile retrieval.'), 'GET /how-it-works should render hero heading');
+  assert.ok(howHtml.includes('inv:never-overflows'), 'GET /how-it-works should render formal invariant section');
+
+  const pitchRes = await fetch(`${BASE_URL}/pitch`);
+  assert.equal(pitchRes.status, 200, 'GET /pitch should return 200');
+  const pitchHtml = await pitchRes.text();
+  assert.ok(pitchHtml.includes('ChronoTrace.'), 'GET /pitch should render Monochrome cover title');
+  assert.ok(pitchHtml.includes('Ivory Ledger'), 'GET /pitch should use Ivory Ledger Monochrome deck chrome');
 
   const workbenchRes = await fetch(`${BASE_URL}/workbench`);
   assert.equal(workbenchRes.status, 200, 'GET /workbench should return 200');
@@ -52,7 +65,7 @@ async function run() {
   assert.equal(iconRes.status, 200, 'GET /icon.svg should return 200');
   const iconSvg = await iconRes.text();
   assert.ok(iconSvg.includes('<circle') && iconSvg.includes('#FFFFFF'), 'Favicon must be a white circle SVG');
-  console.log('PASS  GET /, /workbench, /pipeline, and white-circle /icon.svg checks');
+  console.log('PASS  GET /, /how-it-works, /workbench, /pipeline, /pitch, and white-circle /icon.svg checks');
 
   // 2. /api/health (strict live-only requirement)
   const health = await fetchJson('/api/health');

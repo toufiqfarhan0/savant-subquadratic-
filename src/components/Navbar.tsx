@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { DownloadSimple } from '@phosphor-icons/react';
 
 interface NavbarProps {
-  activeRoute: 'home' | 'workbench' | 'pipeline';
+  activeRoute: 'home' | 'how-it-works' | 'workbench' | 'pipeline' | 'pitch';
   showWorkbenchControls?: boolean;
   subqOnline?: boolean;
   hasTraceResult?: boolean;
@@ -14,8 +14,10 @@ interface NavbarProps {
 
 const NAV_LINKS = [
   { key: 'home' as const, label: 'Overview', href: '/' },
+  { key: 'how-it-works' as const, label: 'How it works', href: '/how-it-works' },
   { key: 'workbench' as const, label: 'Workbench', href: '/workbench' },
   { key: 'pipeline' as const, label: 'Pipeline', href: '/pipeline' },
+  { key: 'pitch' as const, label: 'Pitch', href: '/pitch' },
 ];
 
 export const Navbar = memo(function Navbar({
@@ -36,7 +38,7 @@ export const Navbar = memo(function Navbar({
         </Link>
 
         <div className="flex flex-wrap items-center gap-3 md:flex-nowrap md:gap-7">
-          <nav aria-label="Primary navigation" className="flex items-center gap-3.5 md:gap-6">
+          <nav aria-label="Primary navigation" className="flex flex-wrap items-center gap-x-2 gap-y-1 md:gap-5">
             {NAV_LINKS.map((item) => {
               const isCurrent = activeRoute === item.key;
               const hideOnWideMarketing = !showWorkbenchControls && item.key === 'workbench';
@@ -45,7 +47,7 @@ export const Navbar = memo(function Navbar({
                   key={item.key}
                   href={item.href}
                   aria-current={isCurrent ? 'page' : undefined}
-                  className={`inline-flex min-h-[44px] items-center whitespace-nowrap text-[14px] font-medium underline underline-offset-4 transition-colors ${
+                  className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center whitespace-nowrap px-1 text-[14px] font-medium underline underline-offset-4 transition-colors ${
                     hideOnWideMarketing ? 'sm:hidden ' : ''
                   }${
                     isCurrent

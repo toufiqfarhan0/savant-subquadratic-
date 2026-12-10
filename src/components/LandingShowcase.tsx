@@ -785,8 +785,10 @@ export function LandingShowcase({ specs, subqOnline }: LandingShowcaseProps) {
                 <a href="#how-it-traces">How it traces</a>
                 <a href="#deliverables">Benchmarks</a>
                 <a href="#scale">Scale</a>
+                <Link href="/how-it-works">How it works</Link>
                 <Link href="/workbench">Workbench</Link>
                 <Link href="/pipeline">Pipeline</Link>
+                <Link href="/pitch">Pitch</Link>
               </nav>
               <p className="coral-close__legal">SubQ Savant 1.4 and SubQ Snap 1.3</p>
             </div>

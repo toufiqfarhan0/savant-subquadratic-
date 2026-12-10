@@ -20,6 +20,8 @@
   &nbsp;·&nbsp; <a href="#how-it-works">How it works</a>
   &nbsp;·&nbsp; <a href="#quick-start">Run it</a>
   &nbsp;·&nbsp; <a href="#http-api-and-routes">API &amp; routes</a>
+  &nbsp;·&nbsp; <a href="./DEMO_SCRIPT.md">Demo script</a>
+  &nbsp;·&nbsp; <a href="./PITCH_DECK.md">Pitch deck</a>
   &nbsp;·&nbsp; <a href="#repository-layout">Repo map</a>
 </p>
 
@@ -32,7 +34,7 @@ Vector and BM25 RAG retrieve Top-K chunks sharing keywords with the failing stac
 
 ChronoTrace packs the full codebase, complete chronological commit diffs, and the stack trace into one 4M-token SubQ Savant request (`subq-savant-1.4` pre-scored by `subq-snap-1.3`). Each trace returns a verified `origin -> amplifier -> trigger` commit chain, a minimal unified patch, a regression test, and stateful follow-up debugging over `previous_response_id`. Built for The Contextmaxxing Competition with strict live SubQ API execution and zero cached fakes.
 
-Local Workbench: [`/workbench`](http://127.0.0.1:3000/workbench) · Pipeline & Benchmarks: [`/pipeline`](http://127.0.0.1:3000/pipeline) · API Health: [`/api/health`](http://127.0.0.1:3000/api/health). Clone this repository and follow [Quick start](#quick-start) to run live traces with your key from [console.subq.ai](https://console.subq.ai).
+Local Workbench: [`/workbench`](http://127.0.0.1:3000/workbench) · How It Works: [`/how-it-works`](http://127.0.0.1:3000/how-it-works) · Pipeline & Benchmarks: [`/pipeline`](http://127.0.0.1:3000/pipeline) · Monochrome Pitch Deck: [`/pitch`](http://127.0.0.1:3000/pitch) · Demo Runbook: [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md) · Pitch Deck Notes: [`PITCH_DECK.md`](PITCH_DECK.md) · API Health: [`/api/health`](http://127.0.0.1:3000/api/health). Clone this repository and follow [Quick start](#quick-start) to run live traces with your key from [console.subq.ai](https://console.subq.ai).
 
 ## Table of contents
 
@@ -62,8 +64,8 @@ Local Workbench: [`/workbench`](http://127.0.0.1:3000/workbench) · Pipeline & B
 
 ChronoTrace treats postmortem debugging as a single-call long-context graph problem instead of a keyword search problem:
 
-- **Commits packed whole, not shredded:** [`packContext`](src/lib/repo-packer.ts#L45-L128) packs sorted source files and chronological commit diffs through [`budget-state.mjs`](src/lib/budget-state.mjs#L1-L42). It guarantees packed bundles stay within a `3.5M`-token cap inside Savant's `4,000,000`-token window.
-- **Two SubQ models working together:** [`scoreCommitsWithSnap`](src/lib/subq-client.ts#L120-L234) pre-scores up to `35` commits in parallel via `subq-snap-1.3` (`POST /v1/systemone`). [`analyzeWithSavant`](src/lib/subq-client.ts#L236-L340) then synthesizes the codebase, diffs, stack trace, and Snap scores in one JSON Schema call to `subq-savant-1.4` (`POST /v1/responses`).
+- **Commits packed whole, not shredded:** [`packContext`](src/lib/repo-packer.ts#L20-L128) packs sorted source files and chronological commit diffs through [`budget-state.mjs`](src/lib/budget-state.mjs#L1-L42). It guarantees packed bundles stay within a `3.5M`-token cap inside Savant's `4,000,000`-token window.
+- **Two SubQ models working together:** [`scoreCommitsWithSnap`](src/lib/subq-client.ts#L126-L240) pre-scores up to `35` commits in parallel via `subq-snap-1.3` (`POST /v1/systemone`). [`analyzeWithSavant`](src/lib/subq-client.ts#L242-L349) then synthesizes the codebase, diffs, stack trace, and Snap scores in one JSON Schema call to `subq-savant-1.4` (`POST /v1/responses`).
 - **Empirical RAG comparator:** [`runRagBaseline`](src/lib/rag-baseline.ts#L60-L150) shards the exact same bundle into deterministic `2048`-character (`~512`-token) Okapi BM25 chunks (`topK = 5`). Every run compares Savant directly against chunked retrieval recall (`33%` to `67%`).
 - **Strict `live-subq` enforcement:** `demoOnly: true` payloads (`400`), `replay_*` IDs (`400`), and missing `SUBQ_API_KEY` configs (`503`) fail explicitly rather than falling back to canned responses.
 
@@ -102,13 +104,17 @@ The older two commits mention zero crash symbols from `TimeoutError: ConnectionA
 <summary><b>More live Chrome captures: Landing desk, Sticky run, Groove switcher, Dark scale, Snap radar, and Mobile (390×844)</b></summary>
 <br>
 
+| How It Works Architecture (`/how-it-works`) | Monochrome Pitch Deck (`/pitch`) |
+| :---: | :---: |
+| ![ChronoTrace How It Works Architecture Guide](assets/chronotrace-how-it-works.png) | ![Monochrome Ivory Ledger Pitch Deck](assets/chronotrace-pitch-monochrome.png) |
+
+| SubQ Snap Suspicion Radar (`/v1/systemone`) | Dark Ink Context Scale (`#scale`) |
+| :---: | :---: |
+| ![Snap suspicion bars scoring culprit commits](assets/chronotrace-snap-radar.png) | ![Built for full context 4M and Folded Envelope CTA](assets/chronotrace-dark-scale.png) |
+
 | Sticky Pinned Causal Trail (`#how-it-traces`) | Incident Benchmark Groove Switcher (`#deliverables`) |
 | :---: | :---: |
 | ![Sticky Causal Trail Step 3 with Traced Stamp](assets/chronotrace-sticky-run.png) | ![Benchmark Groove Switcher and Cotton Brief](assets/chronotrace-benchmark-groove.png) |
-
-| Dark Ink Context Scale (`#scale`) | SubQ Snap Suspicion Radar (`/v1/systemone`) |
-| :---: | :---: |
-| ![Built for full context 4M and Folded Envelope CTA](assets/chronotrace-dark-scale.png) | ![Snap suspicion bars scoring culprit commits](assets/chronotrace-snap-radar.png) |
 
 | Mobile Landing (`390×844` · `0px` overflow) | Mobile Workbench (`390×844` · `0px` overflow) |
 | :---: | :---: |
@@ -162,7 +168,7 @@ The older two commits mention zero crash symbols from `TimeoutError: ConnectionA
 
 | Component | Role in ChronoTrace |
 | --- | --- |
-| **Next.js 15 App Router** | Multi-page SSR routes (`/`, `/workbench`, `/pipeline`, `/icon.svg`) and API route handlers (`/api/health`, `/api/presets`, `/api/trace`, `/api/followup`). |
+| **Next.js 15 App Router** | Multi-page SSR routes (`/`, `/how-it-works`, `/workbench`, `/pipeline`, `/pitch`, `/icon.svg`) and API route handlers (`/api/health`, `/api/presets`, `/api/trace`, `/api/followup`). |
 | **SubQ Client & Strict Parsers** | Typed HTTP integration for `/v1/systemone` (`subq-snap-1.3`) and `/v1/responses` (`subq-savant-1.4`), schema validation without unsafe casts, and usage/cost accounting (`$0.10/M` uncached input, `$0.01/M` cached input, `$0.50/M` output). |
 | **Formal Budget State Machine** | Pure ESM module [`budget-state.mjs`](src/lib/budget-state.mjs) checked exhaustively by [`verify/check.mjs`](verify/check.mjs) and mutation tested via `100x verify mutate`. |
 | **Safe GitHub Repository Fetcher** | Strict slug parsing (`parseGitHubRepoSlug`), traversal guards, binary/lockfile filtering, and bounded file/commit ingestion for live public repos. |
@@ -192,6 +198,8 @@ For hot-reload development, run `npm run dev` and open `http://localhost:3000`.
 | Open | What you get |
 | --- | --- |
 | `http://127.0.0.1:3000/` | Editorial desk view, sticky 3-step run (`#how-it-traces`), groove benchmark switcher (`#deliverables`), and folded-envelope CTA (`#scale`) |
+| `http://127.0.0.1:3000/how-it-works` | Multi-section architectural guide: multi-commit failure anatomy, 5-stage live pipeline, formal invariants, and Contextmaxxing judging alignment |
+| `http://127.0.0.1:3000/pitch` | 8-slide Monochrome (Ivory Ledger) interactive pitch deck with keyboard and touch slide controls |
 | `http://127.0.0.1:3000/workbench` | Interactive live forensic workbench: repo intake, Snap suspicion bars, SVG causal timeline, Savant vs. BM25 RAG panel, fix patch, follow-up thread, and Markdown export |
 | `http://127.0.0.1:3000/pipeline` | Three-stage SubQ pipeline breakdown alongside recorded live runs and BM25 recall comparison table |
 | `http://127.0.0.1:3000/api/health` | JSON health check confirming `liveOnly: true` and `subqConfigured` boolean |
@@ -249,7 +257,7 @@ The model cannot be read.
 
 - **Live API key required:** Without `SUBQ_API_KEY` configured on the server, `/api/trace` and `/api/followup` intentionally return HTTP `503` instead of replaying mock answers.
 - **Public GitHub fetch caps:** Default public repository ingestion clamps at `45` files (range `1..80`, max `150 KB` per file) and `25` commits (range `5..40`) to stay within anonymous GitHub REST rate limits (`GITHUB_TOKEN` raises the quota). Binary files and lockfiles are skipped.
-- **Snap pre-triage bounds:** [`scoreCommitsWithSnap`](src/lib/subq-client.ts#L120-L234) pre-scores up to `35` commits and truncates diffs per Snap call to `2,500` characters (`1,200` chars stack trace); Savant itself still receives the full unchunked packed bundle.
+- **Snap pre-triage bounds:** [`scoreCommitsWithSnap`](src/lib/subq-client.ts#L126-L240) pre-scores up to `35` commits and truncates diffs per Snap call to `2,500` characters (`1,200` chars stack trace); Savant itself still receives the full unchunked packed bundle.
 - **No remote code execution & ephemeral store:** ChronoTrace never clones-and-executes target repositories or runs untrusted test suites on the server. Recorded live runs live in an in-memory LRU store (`MAX_STORED_RUNS = 24` in [`live-run-store.ts`](src/lib/live-run-store.ts#L7)) and reset on server restart.
 - **Pre-flight token approximation:** Before calling SubQ, [`estimateTokens`](src/lib/repo-packer.ts#L7-L10) approximates tokens via `Math.ceil(chars / 4)` (+ `32`-token pad); post-run panels display exact `input_tokens`, `cached_tokens`, `reasoning_tokens`, and cost returned by SubQ `/v1/responses`.
 
@@ -297,10 +305,10 @@ sequenceDiagram
 | --- | --- | --- |
 | **Token budget state machine** | Integer-only bounds `(0, 4_000_000]`, overflow refusal, immutable transitions, strict `sealBudget` | [`budget-state.mjs` L1–L42](src/lib/budget-state.mjs#L1-L42) |
 | **Exhaustive model checker** | Checks all 14 reachable states (`inv:never-overflows`, `inv:full-status-exact`, `inv:accepted-within-tokens`, `live:budget-eventually-seals`); `43/55` mutations killed | [`check.mjs` L1–L67](verify/check.mjs#L1-L67) · [`budget-state.txt`](verify/mutation/budget-state.txt) |
-| **Repository context packer** | `3.5M` pack budget inside `4M` Savant window, `Math.ceil(chars/4)` + `32`-token pad, deterministic ordering | [`repo-packer.ts` L4–L128](src/lib/repo-packer.ts#L4-L128) |
-| **SubQ Snap 1.3 pre-triage** | Parallel `POST /v1/systemone` (`subq-snap-1.3`, `noul` probability, concurrency `10`, max `35` commits, `25s` timeout) | [`subq-client.ts` L120–L234](src/lib/subq-client.ts#L120-L234) |
-| **SubQ Savant 4M synthesis** | Single-shot `POST /v1/responses` (`subq-savant-1.4`, `store: true`, strict `CAUSAL_ANALYSIS_SCHEMA`, `240s` timeout) | [`subq-client.ts` L57–L118](src/lib/subq-client.ts#L57-L118) · [`L236–L340`](src/lib/subq-client.ts#L236-L340) |
-| **Stateful follow-up chaining** | `POST /v1/responses` (`subq-savant-1.4`) via `previous_response_id` (`60s` timeout, input & charset bounds) | [`subq-client.ts` L342–L438](src/lib/subq-client.ts#L342-L438) |
+| **Repository context packer** | `3.5M` pack budget inside `4M` Savant window, `Math.ceil(chars/4)` + `32`-token pad, deterministic ordering | [`repo-packer.ts` L20–L128](src/lib/repo-packer.ts#L20-L128) |
+| **SubQ Snap 1.3 pre-triage** | Parallel `POST /v1/systemone` (`subq-snap-1.3`, `noul` probability, concurrency `10`, max `35` commits, `25s` timeout) | [`subq-client.ts` L126–L240](src/lib/subq-client.ts#L126-L240) |
+| **SubQ Savant 4M synthesis** | Single-shot `POST /v1/responses` (`subq-savant-1.4`, `store: true`, strict `CAUSAL_ANALYSIS_SCHEMA`, `240s` timeout) | [`subq-client.ts` L63–L124](src/lib/subq-client.ts#L63-L124) · [`L242–L349`](src/lib/subq-client.ts#L242-L349) |
+| **Stateful follow-up chaining** | `POST /v1/responses` (`subq-savant-1.4`) via `previous_response_id` (`60s` timeout, input & charset bounds) | [`subq-client.ts` L351–L444](src/lib/subq-client.ts#L351-L444) |
 | **Strict SubQ response & cost parser** | Rejects `status === 'failed'`, validates fields without unsafe casts, computes cost breakdown | [`subq-parsers.ts` L23–L254](src/lib/subq-parsers.ts#L23-L254) |
 | **Chunked BM25 RAG comparator** | Deterministic `2048`-char sharding, Okapi BM25 (`k1=1.5`, `b=0.75`), exact culprit recall calculation | [`rag-baseline.ts` L13–L150](src/lib/rag-baseline.ts#L13-L150) |
 | **Safe public GitHub ingestion** | Regex slug check, path traversal guard, binary skip, `150 KB` cap, code-first prioritization | [`github-fetcher.ts` L3–L298](src/lib/github-fetcher.ts#L3-L298) |
@@ -340,19 +348,23 @@ Copy [`.env.example`](.env.example) to `.env.local`. `.env.local` is gitignored 
 ```text
 src/
   app/
-    page.tsx              Landing desk showcase (/)
-    workbench/page.tsx    Interactive forensic workbench (/workbench)
-    pipeline/page.tsx     Architecture and live benchmark table (/pipeline)
-    api/                  /api/health, /api/presets, /api/trace, /api/followup
-    globals.css           Hallmark Coral stationery tokens, desk & animation CSS
-  components/             LandingShowcase, ChronoTraceApp, TargetDeck, CausalTimelineSvg, FixAndFollowUpPanel, RagVsSavantPanel, TokenGaugeStrip, Navbar
-  data/presets/           Three synthetic multi-commit OSS benchmarks + shared noise commits
-  lib/                    budget-state.mjs, repo-packer.ts, rag-baseline.ts, subq-client.ts, subq-parsers.ts, github-fetcher.ts, client-validators.ts, live-run-store.ts, preset-view-data.ts
-  types/                  ChronoTrace TypeScript contracts
-tests/                    Vitest unit, API contract, preset proof, and React component suites
-verify/                   check.mjs exhaustive model checker, live-e2e.mjs live smoke suite, ledger.tsv, history.tsv, red/, mutation/
-assets/                   Verified desktop and mobile (390px) Chrome screenshots for /, /workbench, and /pipeline
-.github/workflows/        CI pipeline (typecheck, lint, test, check.mjs, build)
+    page.tsx                  Landing desk showcase (/)
+    how-it-works/page.tsx     Multi-section architecture & judging guide (/how-it-works)
+    pitch/page.tsx            8-slide Monochrome Ivory Ledger deck (/pitch)
+    workbench/page.tsx        Interactive forensic workbench (/workbench)
+    pipeline/page.tsx         Stage breakdown and live benchmark table (/pipeline)
+    api/                      /api/health, /api/presets, /api/trace, /api/followup
+    globals.css               Hallmark Coral stationery tokens, desk & animation CSS
+  components/                 LandingShowcase, ChronoTraceApp, TargetDeck, CausalTimelineSvg, FixAndFollowUpPanel, RagVsSavantPanel, TokenGaugeStrip, Navbar
+  data/presets/               Three synthetic multi-commit OSS benchmarks + shared noise commits
+  lib/                        budget-state.mjs, repo-packer.ts, rag-baseline.ts, subq-client.ts, subq-parsers.ts, github-fetcher.ts, client-validators.ts, live-run-store.ts, preset-view-data.ts
+  types/                      ChronoTrace TypeScript contracts
+tests/                        Vitest unit, API contract, preset proof, and React component suites
+verify/                       check.mjs exhaustive model checker, live-e2e.mjs live smoke suite, ledger.tsv, history.tsv, red/, mutation/
+assets/                       Verified desktop and mobile (390px) Chrome screenshots for /, /how-it-works, /workbench, /pipeline, and /pitch
+DEMO_SCRIPT.md                Under-3-minute live demo runbook for video & judge walkthroughs
+PITCH_DECK.md                 7-slide Markdown pitch deck mapped to Contextmaxxing judging criteria
+.github/workflows/            CI pipeline (typecheck, lint, test, check.mjs, build)
 ```
 
 ---

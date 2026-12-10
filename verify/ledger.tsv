@@ -1,8 +1,8 @@
 id	kind	property	covers	covers_hash	command	level	red	status	checked_at	commit	ran_hash
-budget-state	invariant	Token budget never overflows maxTokens and seals cleanly	src/lib/budget-state.mjs	ad98ed4517e4bed9	node verify/check.mjs	exhaustive	verify/red/budget-state.txt	holds	2026-12-10T09:53:07Z	fd62748	ad98ed4517e4bed9
+budget-state	invariant	Token budget never overflows maxTokens and seals cleanly	src/lib/budget-state.mjs	ad98ed4517e4bed9	node verify/check.mjs	exhaustive	verify/red/budget-state.txt	holds	2026-12-10T10:50:44Z	cf4072c	ad98ed4517e4bed9
 waived-src-app	waived	Next.js App Router pages and API handlers verified by live E2E and Playwright	src/app	0cfd0f68a4e92d8e				waived	2026-12-10T02:14:23Z	no-commit	
 waived-src-components	waived	React UI components verified by 100x shots (0 broken) and Playwright E2E	src/components	e81f497f780a3272				waived	2026-12-10T02:14:24Z	no-commit	
-waived-src-data	waived	Curated multi-commit preset fixtures and offline replays verified by Vitest	src/data	d94bc7f2bc979802				waived	2026-12-10T02:14:25Z	no-commit	
+waived-src-data	waived	Curated multi-commit preset fixtures verified by Vitest	src/data	d94bc7f2bc979802				waived	2026-12-10T02:14:25Z	no-commit	
 waived-src-types	waived	TypeScript type definitions checked by tsc --noEmit	src/types	67aa0bffa95822fa				waived	2026-12-10T02:14:26Z	no-commit	
 waived-src-lib-budget-state-d-ts	waived	Type declaration for verified budget-state.mjs	src/lib/budget-state.d.ts	d9b8ed90725715ce				waived	2026-12-10T02:14:27Z	no-commit	
 waived-src-lib-client-validators-ts	waived	Runtime JSON type guards verified by tsc --noEmit and Playwright E2E	src/lib/client-validators.ts	270ca93e8aeffd55				waived	2026-12-10T02:14:28Z	no-commit	

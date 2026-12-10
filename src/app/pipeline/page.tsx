@@ -165,10 +165,22 @@ export default function PipelinePage() {
               Overview
             </Link>
             <Link
+              href="/how-it-works"
+              className="inline-flex min-h-[44px] items-center underline decoration-[var(--color-rule-2)] hover:decoration-[var(--color-accent-2)]"
+            >
+              How it works
+            </Link>
+            <Link
               href="/workbench"
               className="inline-flex min-h-[44px] items-center underline decoration-[var(--color-rule-2)] hover:decoration-[var(--color-accent-2)]"
             >
               Workbench
+            </Link>
+            <Link
+              href="/pitch"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1 underline decoration-[var(--color-rule-2)] hover:decoration-[var(--color-accent-2)]"
+            >
+              Pitch
             </Link>
             <span>SubQ Savant 1.4 and SubQ Snap 1.3</span>
           </div>
