@@ -1,12 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { domMax, LazyMotion, MotionConfig } from 'motion/react';
 import { isTraceRunResult, readJsonResponseSafe } from '@/lib/client-validators';
-import { ArchitectureBand } from './ArchitectureBand';
 import { CausalTimelineSvg } from './CausalTimelineSvg';
 import { FixAndFollowUpPanel } from './FixAndFollowUpPanel';
-import { HeroDeskShowcase } from './HeroDeskShowcase';
 import { Navbar } from './Navbar';
 import { RagVsSavantPanel } from './RagVsSavantPanel';
 import { TargetDeck, type PresetSummary } from './TargetDeck';
@@ -25,9 +24,7 @@ export function ChronoTraceApp({
   subqOnline,
 }: ChronoTraceAppProps) {
   const [sourceMode, setSourceMode] = useState<'preset' | 'github'>('preset');
-  const [selectedPresetId, setSelectedPresetId] = useState<string>(
-    presets[0]?.id ?? 'stripe-webhook-pool-deadlock',
-  );
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(initialResult.presetId);
   const [githubRepo, setGithubRepo] = useState('vercel/swr');
   const [customStackTrace, setCustomStackTrace] = useState(
     'Error: Stale fallback returned after revalidate race condition across cache and mutate hooks',
@@ -55,10 +52,6 @@ export function ChronoTraceApp({
   const handleChangeSourceMode = useCallback((mode: 'preset' | 'github') => {
     setSourceMode(mode);
     setErrorMsg(null);
-  }, []);
-
-  const scrollToWorkbench = useCallback(() => {
-    document.getElementById('workbench')?.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
   const handleExportMarkdown = useCallback(() => {
@@ -164,144 +157,145 @@ export function ChronoTraceApp({
         </a>
 
         <div className="flex min-h-screen flex-col bg-[var(--color-paper)] text-[var(--color-ink)]">
-          <Navbar
-            subqOnline={subqOnline}
-            demoOnly={demoOnly}
-            onToggleDemoOnly={setDemoOnly}
-            hasTraceResult={Boolean(traceResult)}
-            onExportMarkdown={handleExportMarkdown}
-          />
-
-          <main id="main-content" tabIndex={-1} className="flex-1">
-            <HeroDeskShowcase
-              activeResult={traceResult}
-              onJumpToWorkbench={scrollToWorkbench}
-              onRunActivePreset={() => {
-                scrollToWorkbench();
-                void runTrace();
-              }}
+          <div className="desk border-b border-[var(--color-rule)] pb-6">
+            <Navbar
+              activeRoute="workbench"
+              showWorkbenchControls
+              demoOnly={demoOnly}
+              onToggleDemoOnly={setDemoOnly}
+              hasTraceResult={Boolean(traceResult)}
+              onExportMarkdown={handleExportMarkdown}
             />
 
-            {/* Interactive Cotton Stationery Workbench */}
-            <section
-              id="workbench"
-              aria-label="ChronoTrace causal forensic workbench"
-              className="bg-[var(--color-paper)] py-12 md:py-16"
-            >
-              <div className="mx-auto max-w-[1440px] px-4 md:px-10">
-                <div className="stock grid grid-cols-1 overflow-hidden lg:grid-cols-[360px_minmax(0,1fr)]">
-                  <aside className="border-b border-[var(--color-rule)] bg-[var(--color-paper-2)] lg:border-b-0 lg:border-r">
-                    <TargetDeck
-                      presets={presets}
-                      sourceMode={sourceMode}
-                      onChangeSourceMode={handleChangeSourceMode}
-                      selectedPresetId={selectedPresetId}
-                      onSelectPreset={handleSelectPreset}
-                      githubRepo={githubRepo}
-                      onChangeGithubRepo={setGithubRepo}
-                      customStackTrace={customStackTrace}
-                      onChangeCustomStackTrace={setCustomStackTrace}
-                      reasoningEffort={reasoningEffort}
-                      onChangeReasoningEffort={setReasoningEffort}
-                      isRunning={isRunning}
-                      onRunTrace={() => void runTrace()}
-                    />
+            <div className="mx-auto max-w-[1440px] px-4 pt-3 md:px-10">
+              <h1 className="text-[clamp(1.75rem,3vw,2.4rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[var(--color-ink)]">
+                Forensic workbench
+              </h1>
+              <p className="mt-1.5 max-w-[60ch] text-[15px] text-[var(--color-ink-2)]">
+                Pack a curated incident or public GitHub repository into SubQ Savant 4M, compare
+                against Chunked RAG, and query follow-ups.
+              </p>
+            </div>
+          </div>
 
-                    <div className="p-5 text-[13px] leading-relaxed text-[var(--color-muted)]">
-                      <div>
-                        1. <span className="font-medium text-[var(--color-ink)]">SubQ Snap 1.3</span>{' '}
-                        scores 35 diffs (<code className="font-mono">/v1/systemone</code>)
-                      </div>
-                      <div className="mt-1.5">
-                        2. <span className="font-medium text-[var(--color-ink)]">SubQ Savant 1.4</span>{' '}
-                        traces 4M context (<code className="font-mono">/v1/responses</code>)
-                      </div>
+          <main id="main-content" tabIndex={-1} className="flex-1 py-8 md:py-10">
+            <div className="mx-auto max-w-[1440px] px-4 md:px-10">
+              <div className="stock grid grid-cols-1 overflow-hidden lg:grid-cols-[360px_minmax(0,1fr)]">
+                <aside className="border-b border-[var(--color-rule)] bg-[var(--color-paper)] lg:border-b-0 lg:border-r">
+                  <TargetDeck
+                    presets={presets}
+                    sourceMode={sourceMode}
+                    onChangeSourceMode={handleChangeSourceMode}
+                    selectedPresetId={selectedPresetId}
+                    onSelectPreset={handleSelectPreset}
+                    githubRepo={githubRepo}
+                    onChangeGithubRepo={setGithubRepo}
+                    customStackTrace={customStackTrace}
+                    onChangeCustomStackTrace={setCustomStackTrace}
+                    reasoningEffort={reasoningEffort}
+                    onChangeReasoningEffort={setReasoningEffort}
+                    isRunning={isRunning}
+                    onRunTrace={() => void runTrace()}
+                  />
+
+                  <div className="p-5 text-[13px] leading-relaxed text-[var(--color-muted)]">
+                    <div>
+                      1. <span className="font-medium text-[var(--color-ink)]">SubQ Snap 1.3</span>{' '}
+                      scores 35 diffs (<code className="font-mono">/v1/systemone</code>)
                     </div>
-                  </aside>
+                    <div className="mt-1.5">
+                      2. <span className="font-medium text-[var(--color-ink)]">SubQ Savant 1.4</span>{' '}
+                      traces 4M context (<code className="font-mono">/v1/responses</code>)
+                    </div>
+                  </div>
+                </aside>
 
-                  <div id="workbench-results" className="min-w-0 bg-[var(--color-cotton)]">
-                    {sourceMode === 'preset' &&
-                      selectedPresetId !== traceResult.presetId &&
-                      !isRunning && (
-                        <div
-                          className="border-b px-5 py-3 text-[13px] font-medium"
-                          style={{
-                            borderColor: 'var(--paid-border)',
-                            backgroundColor: 'var(--paid-wash)',
-                            color: 'var(--color-paid)',
-                          }}
-                        >
-                          Selected preset: <code className="font-mono">{selectedPresetId}</code>.
-                          Press Run causal trace to refresh the ledger.
-                        </div>
-                      )}
-
-                    {errorMsg && (
+                <div id="workbench-results" className="min-w-0 bg-[var(--color-cotton)]">
+                  {sourceMode === 'preset' &&
+                    selectedPresetId !== traceResult.presetId &&
+                    !isRunning && (
                       <div
-                        role="alert"
                         className="border-b px-5 py-3 text-[13px] font-medium"
                         style={{
                           borderColor: 'var(--paid-border)',
                           backgroundColor: 'var(--paid-wash)',
-                          color: 'var(--diff-del-text)',
+                          color: 'var(--color-paid)',
                         }}
                       >
-                        Trace failed: {errorMsg}
+                        Selected preset: <code className="font-mono">{selectedPresetId}</code>.
+                        Press Run causal trace to refresh the ledger.
                       </div>
                     )}
 
-                    {isRunning ? (
-                      <div className="divide-y divide-[var(--color-rule)] p-6" aria-busy="true">
-                        <div className="text-[15px] font-medium text-[var(--color-paid)]">
-                          Running SubQ Snap pre-triage and Savant 4M causal synthesis…
-                        </div>
-                        <div className="mt-4 h-48 rounded-[6px] border border-[var(--color-rule)] bg-[var(--color-paper)]" />
+                  {errorMsg && (
+                    <div
+                      role="alert"
+                      className="border-b px-5 py-3 text-[13px] font-medium"
+                      style={{
+                        borderColor: 'var(--paid-border)',
+                        backgroundColor: 'var(--paid-wash)',
+                        color: 'var(--diff-del-text)',
+                      }}
+                    >
+                      Trace failed: {errorMsg}
+                    </div>
+                  )}
+
+                  {isRunning ? (
+                    <div className="divide-y divide-[var(--color-rule)] p-6" aria-busy="true">
+                      <div className="text-[15px] font-medium text-[var(--color-paid)]">
+                        Running SubQ Snap pre-triage and Savant 4M causal synthesis…
                       </div>
-                    ) : (
-                      <>
-                        <TokenGaugeStrip result={traceResult} />
+                      <div className="mt-4 h-48 rounded-[6px] border border-[var(--color-rule)] bg-[var(--color-paper)]" />
+                    </div>
+                  ) : (
+                    <>
+                      <TokenGaugeStrip result={traceResult} />
 
-                        <CausalTimelineSvg
-                          key={`${traceResult.responseId}-${runNonce}`}
-                          chain={traceResult.analysis.causalChain}
-                          snapScores={traceResult.snapScores}
-                          invariantBroken={traceResult.analysis.invariantBroken}
-                          rootCauseSummary={traceResult.analysis.rootCauseSummary}
-                        />
+                      <CausalTimelineSvg
+                        key={`${traceResult.responseId}-${runNonce}`}
+                        chain={traceResult.analysis.causalChain}
+                        snapScores={traceResult.snapScores}
+                        invariantBroken={traceResult.analysis.invariantBroken}
+                        rootCauseSummary={traceResult.analysis.rootCauseSummary}
+                      />
 
-                        <RagVsSavantPanel
-                          rag={traceResult.ragBaseline}
-                          analysis={traceResult.analysis}
-                        />
+                      <RagVsSavantPanel
+                        rag={traceResult.ragBaseline}
+                        analysis={traceResult.analysis}
+                      />
 
-                        <FixAndFollowUpPanel
-                          key={`fix-${traceResult.responseId}-${runNonce}`}
-                          patch={traceResult.analysis.patch}
-                          responseId={traceResult.responseId}
-                        />
-                      </>
-                    )}
-                  </div>
+                      <FixAndFollowUpPanel
+                        key={`fix-${traceResult.responseId}-${runNonce}`}
+                        patch={traceResult.analysis.patch}
+                        responseId={traceResult.responseId}
+                      />
+                    </>
+                  )}
                 </div>
               </div>
-            </section>
-
-            <ArchitectureBand onOpenWorkbench={scrollToWorkbench} />
+            </div>
           </main>
 
           <footer className="border-t border-[var(--color-rule)] bg-[var(--color-paper)] py-8 text-[13px] text-[var(--color-muted)]">
             <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-4 sm:flex-row sm:items-center sm:justify-between md:px-10">
-              <span className="font-medium text-[var(--color-ink)]">
-                ChronoTrace, Repository Causal Forensics
+              <span className="text-[15px] font-semibold tracking-[-0.02em] text-[var(--color-ink)]">
+                ChronoTrace
               </span>
-              <div className="flex flex-wrap items-center gap-5">
-                <span>Powered by SubQ Savant 1.4 and SubQ Snap 1.3</span>
-                <a
-                  href="#top"
+              <div className="flex flex-wrap items-center gap-6">
+                <Link
+                  href="/"
                   className="inline-flex min-h-[44px] items-center underline decoration-[var(--color-rule-2)] hover:decoration-[var(--color-accent-2)]"
                 >
-                  Back to top
-                </a>
+                  Overview
+                </Link>
+                <Link
+                  href="/pipeline"
+                  className="inline-flex min-h-[44px] items-center underline decoration-[var(--color-rule-2)] hover:decoration-[var(--color-accent-2)]"
+                >
+                  Pipeline
+                </Link>
+                <span>SubQ Savant 1.4 and SubQ Snap 1.3</span>
               </div>
             </div>
           </footer>

@@ -244,59 +244,61 @@ a:hover {
   box-shadow: var(--press-groove);
 }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-xs);
-  min-height: 48px;
-  padding: 0 var(--space-lg);
-  border: 0;
-  border-radius: var(--radius-stock);
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    transform var(--dur-short) var(--ease-out),
-    box-shadow var(--dur-short) var(--ease-out),
-    background-color var(--dur-micro) var(--ease-out);
-}
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 48px;
+    padding: 0 var(--space-lg);
+    border: 0;
+    border-radius: var(--radius-stock);
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      transform var(--dur-short) var(--ease-out),
+      box-shadow var(--dur-short) var(--ease-out),
+      background-color var(--dur-micro) var(--ease-out);
+  }
 
-.btn-compact {
-  min-height: 44px;
-  padding: 0 var(--space-md);
-}
+  .btn-compact {
+    min-height: 44px;
+    padding: 0 var(--space-md);
+  }
 
-.btn-ink {
-  background-color: var(--color-board);
-  color: var(--color-board-type);
-  text-shadow: 0 -0.75px 0 var(--color-ink);
-  box-shadow: var(--cast-stock);
-}
+  .btn-ink {
+    background-color: var(--color-board);
+    color: var(--color-board-type);
+    text-shadow: 0 -0.75px 0 var(--color-ink);
+    box-shadow: var(--cast-stock);
+  }
 
-.stock-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-xs);
-  min-height: 48px;
-  padding: 0 var(--space-lg);
-  border: 0;
-  border-radius: var(--radius-stock);
-  font-weight: 500;
-  cursor: pointer;
-  background-color: var(--color-cotton);
-  background-image: var(--tex-cotton);
-  color: var(--color-print);
-  text-shadow: 0.5px 0.75px 0 var(--color-cotton);
-  box-shadow: var(--edge-stock), var(--cast-stock);
-  transition:
-    transform var(--dur-short) var(--ease-out),
-    box-shadow var(--dur-short) var(--ease-out);
-}
+  .stock-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 48px;
+    padding: 0 var(--space-lg);
+    border: 0;
+    border-radius: var(--radius-stock);
+    font-weight: 500;
+    cursor: pointer;
+    background-color: var(--color-cotton);
+    background-image: var(--tex-cotton);
+    color: var(--color-print);
+    text-shadow: 0.5px 0.75px 0 var(--color-cotton);
+    box-shadow: var(--edge-stock), var(--cast-stock);
+    transition:
+      transform var(--dur-short) var(--ease-out),
+      box-shadow var(--dur-short) var(--ease-out);
+  }
 
-.stock-action-compact {
-  min-height: 44px;
-  padding: 0 var(--space-md);
+  .stock-action-compact {
+    min-height: 44px;
+    padding: 0 var(--space-md);
+  }
 }
 
 .btn:not(:disabled):hover {

@@ -23,16 +23,26 @@ async function fetchJson(path, init) {
 async function run() {
   console.log(`Running ChronoTrace Live E2E suite against ${BASE_URL} ...`);
 
-  // 1. SSR HTML smoke check
+  // 1. Multi-page SSR smoke check (/, /workbench, /pipeline)
   const homeRes = await fetch(`${BASE_URL}/`);
   assert.equal(homeRes.status, 200, 'GET / should return 200');
   const html = await homeRes.text();
   assert.ok(html.includes('Find the commit behind the crash.'), 'SSR HTML should render Coral hero headline');
-  assert.ok(html.includes('Inspect repository'), 'SSR HTML should render workbench panel heading');
+  assert.ok(html.includes('href="/workbench"'), 'Landing page should link to dedicated /workbench route');
   assert.ok(html.includes('Skip to main content'), 'SSR HTML should include WCAG skip link');
   assert.ok(!html.includes('animate-pulse'), 'SSR HTML must not contain animate-pulse slop');
   assert.ok(!html.includes('sk-'), 'SSR HTML must never leak API keys');
-  console.log('PASS  GET / SSR shell + accessibility + secret check');
+
+  const workbenchRes = await fetch(`${BASE_URL}/workbench`);
+  assert.equal(workbenchRes.status, 200, 'GET /workbench should return 200');
+  const workbenchHtml = await workbenchRes.text();
+  assert.ok(workbenchHtml.includes('Inspect repository'), 'GET /workbench should render workbench rail heading');
+
+  const pipelineRes = await fetch(`${BASE_URL}/pipeline`);
+  assert.equal(pipelineRes.status, 200, 'GET /pipeline should return 200');
+  const pipelineHtml = await pipelineRes.text();
+  assert.ok(pipelineHtml.includes('Three-stage forensic flow'), 'GET /pipeline should render pipeline stages');
+  console.log('PASS  GET /, /workbench, /pipeline SSR + accessibility + secret checks');
 
   // 2. /api/health
   const health = await fetchJson('/api/health');
