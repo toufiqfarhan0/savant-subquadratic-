@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Copy, Send, Wrench } from 'lucide-react';
+import { Check, Copy, PaperPlaneRight, Wrench } from '@phosphor-icons/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { isFollowUpAnswer, readJsonResponseSafe } from '@/lib/client-validators';
 import type { FollowUpAnswer, TracePatch } from '@/types/chronotrace';
 
@@ -69,53 +70,80 @@ export function FixAndFollowUpPanel({ patch, responseId }: FixAndFollowUpPanelPr
   }
 
   return (
-    <section className="grid grid-cols-1 gap-4 lg:grid-cols-12" aria-label="Patch and Stateful Follow-Up">
+    <section className="grid grid-cols-1 gap-4 lg:grid-cols-12" aria-label="Patch and stateful follow-up">
       {/* Patch & Test */}
-      <div className="bezel-panel p-4 sm:p-5 lg:col-span-6">
+      <div className="surface-panel min-w-0 p-5 sm:p-6 lg:col-span-6">
         <div className="mb-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Wrench className="h-4 w-4 text-[#4ADE80]" aria-hidden="true" />
-            <h2 className="mono-label text-xs font-semibold text-[#E8EEF8]">
-              04 // Verified Fix & Regression Test
+            <Wrench size={18} weight="regular" className="text-[var(--signal-green)]" aria-hidden="true" />
+            <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
+              Verified fix & test
             </h2>
           </div>
           <button
             type="button"
             onClick={copyPatch}
-            className="mono-label inline-flex min-h-[44px] items-center gap-1.5 rounded border border-[#243857] bg-[#0B1220] px-3 text-xs text-[#E8EEF8] hover:border-[#D4A72C]"
+            className="btn-tactile hover-amber inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 text-xs font-medium text-[var(--ink-primary)]"
           >
-            {copiedDiff ? <Check className="h-3.5 w-3.5 text-[#4ADE80]" /> : <Copy className="h-3.5 w-3.5" />}
-            {copiedDiff ? 'Copied' : 'Copy Patch'}
+            <AnimatePresence mode="wait" initial={false}>
+              {copiedDiff ? (
+                <motion.span
+                  key="copied-icon"
+                  initial={{ opacity: 0, scale: 0.25, filter: 'blur(4px)' }}
+                  animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                  exit={{ opacity: 0, scale: 0.25, filter: 'blur(4px)' }}
+                  transition={{ type: 'spring', duration: 0.3, bounce: 0 }}
+                  className="inline-flex text-[var(--signal-green)]"
+                >
+                  <Check size={15} weight="bold" aria-hidden="true" />
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="copy-icon"
+                  initial={{ opacity: 0, scale: 0.25, filter: 'blur(4px)' }}
+                  animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                  exit={{ opacity: 0, scale: 0.25, filter: 'blur(4px)' }}
+                  transition={{ type: 'spring', duration: 0.3, bounce: 0 }}
+                  className="inline-flex"
+                >
+                  <Copy size={15} weight="regular" aria-hidden="true" />
+                </motion.span>
+              )}
+            </AnimatePresence>
+            {copiedDiff ? 'Copied' : 'Copy patch'}
           </button>
         </div>
 
-        <p className="mb-3 text-xs text-[#8FA3BF]">
-          Target: <code className="text-[#E8EEF8]">{patch.targetFile}</code> — {patch.explanation}
+        <p className="mb-3 text-xs text-[var(--ink-secondary)]">
+          Target: <code className="font-mono text-[var(--ink-primary)]">{patch.targetFile}</code>:{' '}
+          {patch.explanation}
         </p>
 
-        <pre className="mb-3 overflow-x-auto rounded-[6px] border border-[#243857] bg-[#0B1220] p-3 font-mono text-xs leading-relaxed text-[#4ADE80]">
+        <pre className="surface-inset mb-3 overflow-x-auto p-3.5 font-mono text-xs leading-relaxed text-[var(--signal-green)]">
           {patch.unifiedDiff}
         </pre>
 
-        <div className="mono-label mb-1.5 text-xs text-[#8FA3BF]">Generated Regression Test</div>
-        <pre className="overflow-x-auto rounded-[6px] border border-[#243857] bg-[#0B1220] p-3 font-mono text-xs leading-relaxed text-[#E8EEF8]">
+        <div className="mb-1.5 text-xs font-medium text-[var(--ink-muted)]">
+          Generated regression test
+        </div>
+        <pre className="surface-inset overflow-x-auto p-3.5 font-mono text-xs leading-relaxed text-[var(--ink-primary)]">
           {patch.regressionTest}
         </pre>
       </div>
 
       {/* Stateful Responses API Follow-up */}
-      <div className="bezel-panel flex flex-col justify-between p-4 sm:p-5 lg:col-span-6">
+      <div className="surface-panel flex min-w-0 flex-col justify-between p-5 sm:p-6 lg:col-span-6">
         <div>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="mono-label text-xs font-semibold text-[#E8EEF8]">
-              05 // Stateful Follow-Up (previous_response_id)
+            <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
+              Stateful follow-up
             </h2>
-            <span className="mono-label text-xs text-[#4ADE80]">
-              Server Context Cached
+            <span className="badge-green rounded-[6px] px-2.5 py-0.5 text-xs font-medium">
+              previous_response_id cached
             </span>
           </div>
-          <p className="mb-3 text-xs text-[#8FA3BF]">
-            Continues directly from <code className="text-[#D4A72C]">{currentRespId.slice(0, 18)}…</code> without re-uploading the codebase.
+          <p className="mb-3 text-xs text-[var(--ink-secondary)]">
+            Continues from <code className="font-mono text-[var(--accent-amber)]">{currentRespId.slice(0, 20)}…</code> without re-uploading the repo.
           </p>
 
           <div className="mb-3 flex flex-wrap gap-2">
@@ -125,7 +153,7 @@ export function FixAndFollowUpPanel({ patch, responseId }: FixAndFollowUpPanelPr
                 type="button"
                 disabled={asking}
                 onClick={() => sendQuestion(sq)}
-                className="min-h-[44px] rounded-[6px] border border-[#243857] bg-[#0B1220] px-3 py-2 text-left text-xs text-[#E8EEF8] transition-colors hover:border-[#D4A72C]"
+                className="btn-tactile hover-amber min-h-[44px] rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-2 text-left text-xs text-[var(--ink-primary)]"
               >
                 {sq}
               </button>
@@ -133,27 +161,33 @@ export function FixAndFollowUpPanel({ patch, responseId }: FixAndFollowUpPanelPr
           </div>
 
           {thread.length > 0 && (
-            <div className="mb-3 max-h-60 space-y-2.5 overflow-y-auto pr-1">
+            <div className="mb-3 max-h-60 space-y-2.5 overflow-y-auto overscroll-contain pr-1">
               {thread.map((turn, i) => (
-                <div key={`turn-${i}`} className="rounded-[6px] border border-[#243857] bg-[#0B1220] p-3">
+                <motion.div
+                  key={`turn-${i}`}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+                  className="surface-inset p-3.5"
+                >
                   <div className="mb-1 flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-[#D4A72C]">
+                    <span className="text-xs font-semibold text-[var(--accent-amber)]">
                       Q: {turn.q}
                     </span>
-                    <span className="mono-label shrink-0 text-xs text-[#4ADE80]">
-                      cached {turn.answer.usage.cachedTokens.toLocaleString()}
+                    <span className="shrink-0 text-xs tabular-nums text-[var(--signal-green)]">
+                      cached <span className="font-mono">{turn.answer.usage.cachedTokens.toLocaleString()}</span>
                     </span>
                   </div>
-                  <p className="whitespace-pre-wrap text-xs leading-relaxed text-[#E8EEF8]">
+                  <p className="whitespace-pre-wrap text-xs leading-relaxed text-[var(--ink-primary)]">
                     {turn.answer.answer}
                   </p>
-                </div>
+                </motion.div>
               ))}
             </div>
           )}
 
           {errorMsg && (
-            <div className="mb-3 rounded border border-[#F87171]/40 bg-[#F87171]/10 p-2.5 text-xs text-[#F87171]">
+            <div className="alert-red mb-3 rounded-[8px] p-3 text-xs">
               {errorMsg}
             </div>
           )}
@@ -171,14 +205,14 @@ export function FixAndFollowUpPanel({ patch, responseId }: FixAndFollowUpPanelPr
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ask Savant about any commit, file, or blast radius..."
-            className="min-h-[44px] flex-1 rounded-[6px] border border-[#243857] bg-[#0B1220] px-3 text-xs text-[#E8EEF8] placeholder:text-[#8FA3BF] focus:border-[#D4A72C] focus:outline-none"
+            className="min-h-[44px] flex-1 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-amber)] focus:outline-none"
           />
           <button
             type="submit"
             disabled={asking || question.trim().length === 0}
-            className="mono-label inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] bg-[#D4A72C] px-4 text-xs font-bold text-[#0B1220] hover:bg-[#e1b53b] disabled:opacity-50"
+            className="btn-tactile btn-primary inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-[10px] px-4 text-xs font-semibold disabled:opacity-50"
           >
-            <Send className="h-3.5 w-3.5" aria-hidden="true" />
+            <PaperPlaneRight size={15} weight="bold" aria-hidden="true" />
             {asking ? 'Asking...' : 'Ask'}
           </button>
         </form>

@@ -9,21 +9,31 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        panel: {
-          bg: '#0B1220',
-          surface: '#142238',
-          elevated: '#1B2D4A',
-          border: '#243857',
-          ink: '#E8EEF8',
-          mute: '#8FA3BF',
-          accent: '#D4A72C',
-          signal: '#4ADE80',
-          alert: '#F87171',
+        surface: {
+          canvas: 'var(--bg-canvas)',
+          panel: 'var(--bg-panel)',
+          elevated: 'var(--bg-elevated)',
+          inset: 'var(--bg-inset)',
+        },
+        ink: {
+          primary: 'var(--ink-primary)',
+          secondary: 'var(--ink-secondary)',
+          muted: 'var(--ink-muted)',
+        },
+        line: {
+          subtle: 'var(--border-subtle)',
+          strong: 'var(--border-strong)',
+        },
+        signal: {
+          amber: 'var(--accent-amber)',
+          amberSoft: 'var(--accent-amber-soft)',
+          green: 'var(--signal-green)',
+          red: 'var(--signal-red)',
         },
       },
       fontFamily: {
-        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
-        sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-mono)', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
     },
   },

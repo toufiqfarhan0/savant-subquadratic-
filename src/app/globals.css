@@ -1,30 +1,234 @@
+/* Hallmark + Impeccable + Better-UI Token System — Instrument Horizon */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
   color-scheme: dark;
+  --font-sans: 'Space Grotesk';
+  --font-mono: 'JetBrains Mono';
+  --bg-canvas: #070d18;
+  --bg-header-blur: rgba(7, 13, 24, 0.9);
+  --bg-panel: #0e1729;
+  --bg-elevated: #142038;
+  --bg-inset: #09101e;
+  --border-subtle: rgba(148, 174, 214, 0.14);
+  --border-strong: rgba(148, 174, 214, 0.28);
+  --grid-line: rgba(148, 174, 214, 0.04);
+  --glow-amber: rgba(226, 180, 65, 0.08);
+  --selection-bg: rgba(226, 180, 65, 0.28);
+  --thumb-scroll: rgba(148, 174, 214, 0.24);
+  --shadow-highlight: rgba(255, 255, 255, 0.04);
+  --shadow-drop: rgba(0, 0, 0, 0.65);
+  --ink-primary: #edf2fa;
+  --ink-secondary: #b4c4dd;
+  --ink-muted: #8fa3bf;
+  --ink-on-accent: #070d18;
+  --accent-amber: #e2b441;
+  --accent-amber-hover: #eab94b;
+  --accent-amber-soft: rgba(226, 180, 65, 0.14);
+  --accent-amber-border: rgba(226, 180, 65, 0.48);
+  --signal-green: #4ade80;
+  --signal-green-soft: rgba(74, 222, 128, 0.15);
+  --signal-green-border: rgba(74, 222, 128, 0.35);
+  --signal-red: #f87171;
+  --signal-red-soft: rgba(248, 113, 113, 0.15);
+  --signal-red-border: rgba(248, 113, 113, 0.38);
+  --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-expo: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+html,
+body {
+  overflow-x: clip;
+  scroll-behavior: smooth;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  caret-color: var(--accent-amber);
 }
 
 body {
-  background-color: #0B1220;
-  color: #E8EEF8;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
   background-image:
-    linear-gradient(to right, rgba(36, 56, 87, 0.16) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(36, 56, 87, 0.16) 1px, transparent 1px);
-  background-size: 32px 32px;
+    radial-gradient(ellipse 80% 50% at 50% -10%, var(--glow-amber), transparent 65%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
 }
 
-.bezel-panel {
-  background-color: #142238;
-  border: 1px solid #243857;
-  border-radius: 6px;
-  box-shadow: inset 0 1px 0 rgba(232, 238, 248, 0.05);
+::selection {
+  background-color: var(--selection-bg);
+  color: var(--ink-primary);
 }
 
-.mono-label {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--thumb-scroll);
+  border-radius: 4px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-amber);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.site-header {
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-header-blur);
+  backdrop-filter: blur(12px);
+}
+
+.surface-panel {
+  background-color: var(--bg-panel);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  box-shadow:
+    0 1px 0 var(--shadow-highlight) inset,
+    0 18px 40px -24px var(--shadow-drop);
+}
+
+.surface-inset {
+  background-color: var(--bg-inset);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+
+.surface-inset-green {
+  background-color: var(--bg-inset);
+  color: var(--ink-primary);
+  border: 1px solid var(--signal-green-border);
+  border-radius: 8px;
+}
+
+.surface-inset-red {
+  background-color: var(--bg-inset);
+  color: var(--ink-primary);
+  border: 1px solid var(--signal-red-border);
+  border-radius: 8px;
+}
+
+.badge-green {
+  background-color: var(--signal-green-soft);
+  color: var(--signal-green);
+}
+
+.badge-green-outline {
+  background-color: var(--signal-green-soft);
+  color: var(--signal-green);
+  border: 1px solid var(--signal-green-border);
+}
+
+.badge-red {
+  background-color: var(--signal-red-soft);
+  color: var(--signal-red);
+}
+
+.badge-red-outline {
+  background-color: var(--signal-red-soft);
+  color: var(--signal-red);
+  border: 1px solid var(--signal-red-border);
+}
+
+.badge-amber {
+  background-color: var(--accent-amber-soft);
+  color: var(--accent-amber);
+}
+
+.alert-amber {
+  background-color: var(--accent-amber-soft);
+  border: 1px solid var(--accent-amber-border);
+  color: var(--accent-amber);
+}
+
+.alert-red {
+  background-color: var(--signal-red-soft);
+  border: 1px solid var(--signal-red-border);
+  color: var(--signal-red);
+}
+
+.btn-primary {
+  background-color: var(--accent-amber);
+  color: var(--ink-on-accent);
+}
+
+.btn-tactile {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 150ms var(--ease-out-expo),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--accent-amber-hover);
+  }
+  .hover-border:hover {
+    border-color: var(--border-strong);
+  }
+  .hover-amber:hover {
+    border-color: var(--accent-amber-border);
+    color: var(--accent-amber);
+  }
+}
+
+@keyframes causalFlow {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.svg-causal-flow {
+  stroke-dasharray: 6 6;
+  animation: causalFlow 1.4s linear infinite;
+}
+
+@keyframes radarSweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.svg-radar-sweep {
+  transform-origin: center;
+  animation: radarSweep 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto;
+  }
+  .svg-causal-flow,
+  .svg-radar-sweep {
+    animation: none;
+  }
+  .btn-tactile {
+    transition: none;
+  }
 }

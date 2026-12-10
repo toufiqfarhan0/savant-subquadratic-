@@ -1,12 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import { isTraceRunResult, readJsonResponseSafe } from '@/lib/client-validators';
+import { ArchitectureProofSection } from './ArchitectureProofSection';
 import { CausalTimelineSvg } from './CausalTimelineSvg';
 import { FixAndFollowUpPanel } from './FixAndFollowUpPanel';
+import { HeroStage } from './HeroStage';
+import { Navbar } from './Navbar';
 import { RagVsSavantPanel } from './RagVsSavantPanel';
 import { TargetDeck, type PresetSummary } from './TargetDeck';
-import { TelemetryHeader } from './TelemetryHeader';
 import { TokenGaugeStrip } from './TokenGaugeStrip';
 import type { TraceRunResult } from '@/types/chronotrace';
 
@@ -91,66 +94,101 @@ export function ChronoTraceApp({
     }
   }
 
+  function handleHeroQuickLaunch() {
+    const el = document.getElementById('workbench');
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    void runTrace();
+  }
+
   return (
-    <main className="mx-auto flex max-w-7xl flex-col gap-4 px-3 py-4 sm:px-6 sm:py-6">
-      <TelemetryHeader
-        subqOnline={subqOnline}
-        demoOnly={demoOnly}
-        onToggleDemoOnly={setDemoOnly}
-        traceResult={traceResult}
-      />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen">
+        <Navbar
+          subqOnline={subqOnline}
+          demoOnly={demoOnly}
+          onToggleDemoOnly={setDemoOnly}
+          traceResult={traceResult}
+        />
 
-      <TargetDeck
-        presets={presets}
-        sourceMode={sourceMode}
-        onChangeSourceMode={setSourceMode}
-        selectedPresetId={selectedPresetId}
-        onSelectPreset={(id) => {
-          setSelectedPresetId(id);
-        }}
-        githubRepo={githubRepo}
-        onChangeGithubRepo={setGithubRepo}
-        customStackTrace={customStackTrace}
-        onChangeCustomStackTrace={setCustomStackTrace}
-        reasoningEffort={reasoningEffort}
-        onChangeReasoningEffort={setReasoningEffort}
-        isRunning={isRunning}
-        elapsedSec={elapsedSec}
-        onRunTrace={() => void runTrace()}
-      />
+        <main>
+          <HeroStage onQuickLaunch={handleHeroQuickLaunch} />
 
-      {sourceMode === 'preset' && selectedPresetId !== traceResult.presetId && !isRunning && (
-        <div className="rounded-[6px] border border-[#D4A72C]/40 bg-[#D4A72C]/10 px-4 py-2.5 font-mono text-xs text-[#D4A72C]">
-          TARGET STAGED: {selectedPresetId} — click TRACE CAUSAL CHAIN above to run live analysis on this repository.
-        </div>
-      )}
+          <ArchitectureProofSection />
 
-      {errorMsg && (
-        <div
-          role="alert"
-          className="rounded-[6px] border border-[#F87171]/50 bg-[#F87171]/15 px-4 py-3 font-mono text-xs text-[#F87171]"
-        >
-          TRACE ERROR: {errorMsg}
-        </div>
-      )}
+          <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 pb-12 sm:px-6">
+            <TargetDeck
+              presets={presets}
+              sourceMode={sourceMode}
+              onChangeSourceMode={setSourceMode}
+              selectedPresetId={selectedPresetId}
+              onSelectPreset={setSelectedPresetId}
+              githubRepo={githubRepo}
+              onChangeGithubRepo={setGithubRepo}
+              customStackTrace={customStackTrace}
+              onChangeCustomStackTrace={setCustomStackTrace}
+              reasoningEffort={reasoningEffort}
+              onChangeReasoningEffort={setReasoningEffort}
+              isRunning={isRunning}
+              elapsedSec={elapsedSec}
+              onRunTrace={() => void runTrace()}
+            />
 
-      <TokenGaugeStrip result={traceResult} />
+            {sourceMode === 'preset' && selectedPresetId !== traceResult.presetId && !isRunning && (
+              <div className="alert-amber rounded-[10px] px-4 py-2.5 text-xs">
+                Target staged: <code className="font-mono">{selectedPresetId}</code>. Click Trace causal chain above to run analysis on this repository.
+              </div>
+            )}
 
-      <CausalTimelineSvg
-        key={traceResult.responseId}
-        chain={traceResult.analysis.causalChain}
-        snapScores={traceResult.snapScores}
-        invariantBroken={traceResult.analysis.invariantBroken}
-        rootCauseSummary={traceResult.analysis.rootCauseSummary}
-      />
+            {errorMsg && (
+              <div
+                role="alert"
+                className="alert-red rounded-[10px] px-4 py-3 text-xs"
+              >
+                Trace error: {errorMsg}
+              </div>
+            )}
 
-      <RagVsSavantPanel rag={traceResult.ragBaseline} analysis={traceResult.analysis} />
+            {isRunning ? (
+              <div className="space-y-4" aria-busy="true" aria-label="Running causal trace">
+                <div className="surface-panel animate-pulse p-5">
+                  <div className="h-20 rounded-[8px] bg-[var(--bg-elevated)]" />
+                </div>
+                <div className="surface-panel animate-pulse p-6">
+                  <div className="mb-4 h-5 w-56 rounded bg-[var(--bg-elevated)]" />
+                  <div className="h-44 rounded-[8px] bg-[var(--bg-elevated)]" />
+                </div>
+              </div>
+            ) : (
+              <>
+                <TokenGaugeStrip result={traceResult} />
 
-      <FixAndFollowUpPanel
-        key={`fix-${traceResult.responseId}`}
-        patch={traceResult.analysis.patch}
-        responseId={traceResult.responseId}
-      />
-    </main>
+                <CausalTimelineSvg
+                  key={traceResult.responseId}
+                  chain={traceResult.analysis.causalChain}
+                  snapScores={traceResult.snapScores}
+                  invariantBroken={traceResult.analysis.invariantBroken}
+                  rootCauseSummary={traceResult.analysis.rootCauseSummary}
+                />
+
+                <RagVsSavantPanel rag={traceResult.ragBaseline} analysis={traceResult.analysis} />
+
+                <FixAndFollowUpPanel
+                  key={`fix-${traceResult.responseId}`}
+                  patch={traceResult.analysis.patch}
+                  responseId={traceResult.responseId}
+                />
+              </>
+            )}
+          </div>
+        </main>
+
+        <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-inset)]">
+          <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <span>ChronoTrace: Repository-Scale Causal Incident Engine</span>
+            <span>Built on SubQ Savant 1.4 (4M context) and SubQ Snap 1.3</span>
+          </div>
+        </footer>
+      </div>
+    </MotionConfig>
   );
 }

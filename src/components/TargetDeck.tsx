@@ -1,6 +1,7 @@
 'use client';
 
-import { GitBranch, Play, Search, Terminal } from 'lucide-react';
+import { GitBranch, MagnifyingGlass, Play, TerminalWindow } from '@phosphor-icons/react';
+import { motion } from 'motion/react';
 
 export interface PresetSummary {
   id: string;
@@ -51,66 +52,84 @@ export function TargetDeck({
   const activePreset = presets.find((p) => p.id === selectedPresetId) ?? presets[0];
 
   return (
-    <section className="bezel-panel p-4 sm:p-5" aria-label="Incident target selection">
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
-          <Terminal className="h-4 w-4 text-[#D4A72C]" aria-hidden="true" />
-          <h2 className="mono-label text-xs font-semibold text-[#E8EEF8]">
-            01 // Target Repository & Failure Signal
+    <section
+      id="workbench"
+      className="surface-panel p-5 sm:p-6"
+      aria-label="Incident target workbench"
+    >
+      <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-center gap-2.5">
+          <TerminalWindow size={20} weight="regular" className="text-[var(--accent-amber)]" aria-hidden="true" />
+          <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
+            Interactive Causal Workbench
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-[6px] border border-[#243857] bg-[#0B1220] p-1">
-            <button
-              type="button"
-              onClick={() => onChangeSourceMode('preset')}
-              className={`mono-label min-h-[44px] rounded px-3 text-xs transition-colors ${
-                sourceMode === 'preset'
-                  ? 'bg-[#1B2D4A] text-[#E8EEF8]'
-                  : 'text-[#8FA3BF] hover:text-[#E8EEF8]'
-              }`}
-            >
-              Curated Incidents ({presets.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => onChangeSourceMode('github')}
-              className={`mono-label min-h-[44px] rounded px-3 text-xs transition-colors ${
-                sourceMode === 'github'
-                  ? 'bg-[#1B2D4A] text-[#E8EEF8]'
-                  : 'text-[#8FA3BF] hover:text-[#E8EEF8]'
-              }`}
-            >
-              Live GitHub Repo
-            </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div
+            className="relative flex rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-1"
+            role="group"
+            aria-label="Repository source mode"
+          >
+            {[
+              { key: 'preset' as const, label: `Incident presets (${presets.length})` },
+              { key: 'github' as const, label: 'Public GitHub repo' },
+            ].map((tab) => {
+              const active = sourceMode === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  disabled={isRunning}
+                  onClick={() => onChangeSourceMode(tab.key)}
+                  className={`btn-tactile relative z-10 min-h-[40px] whitespace-nowrap rounded-[8px] px-3 text-xs font-medium ${
+                    active ? 'text-[var(--ink-primary)]' : 'text-[var(--ink-muted)]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="deck-source-pill"
+                      transition={{ type: 'spring', duration: 0.4, bounce: 0 }}
+                      className="absolute inset-0 -z-10 rounded-[8px] bg-[var(--bg-elevated)]"
+                    />
+                  )}
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="flex rounded-[6px] border border-[#243857] bg-[#0B1220] p-1">
-            <button
-              type="button"
-              onClick={() => onChangeReasoningEffort('low')}
-              className={`mono-label min-h-[44px] rounded px-3 text-xs transition-colors ${
-                reasoningEffort === 'low'
-                  ? 'bg-[#1B2D4A] text-[#D4A72C]'
-                  : 'text-[#8FA3BF] hover:text-[#E8EEF8]'
-              }`}
-              title="Fast Savant reasoning effort"
-            >
-              Fast Effort
-            </button>
-            <button
-              type="button"
-              onClick={() => onChangeReasoningEffort('high')}
-              className={`mono-label min-h-[44px] rounded px-3 text-xs transition-colors ${
-                reasoningEffort === 'high'
-                  ? 'bg-[#1B2D4A] text-[#D4A72C]'
-                  : 'text-[#8FA3BF] hover:text-[#E8EEF8]'
-              }`}
-              title="Deep Savant reasoning effort"
-            >
-              Deep Effort
-            </button>
+          <div
+            className="relative flex rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-1"
+            role="group"
+            aria-label="Reasoning effort"
+          >
+            {[
+              { key: 'low' as const, label: 'Fast reasoning' },
+              { key: 'high' as const, label: 'Deep reasoning' },
+            ].map((eff) => {
+              const active = reasoningEffort === eff.key;
+              return (
+                <button
+                  key={eff.key}
+                  type="button"
+                  disabled={isRunning}
+                  onClick={() => onChangeReasoningEffort(eff.key)}
+                  className={`btn-tactile relative z-10 min-h-[40px] whitespace-nowrap rounded-[8px] px-3 text-xs font-medium ${
+                    active ? 'text-[var(--accent-amber)]' : 'text-[var(--ink-muted)]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="deck-effort-pill"
+                      transition={{ type: 'spring', duration: 0.4, bounce: 0 }}
+                      className="absolute inset-0 -z-10 rounded-[8px] bg-[var(--bg-elevated)]"
+                    />
+                  )}
+                  {eff.label}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -124,30 +143,31 @@ export function TargetDeck({
                 <button
                   key={preset.id}
                   type="button"
+                  disabled={isRunning}
                   onClick={() => onSelectPreset(preset.id)}
-                  className={`flex min-h-[112px] flex-col justify-between rounded-[6px] border p-3.5 text-left transition-all ${
+                  className={`btn-tactile flex min-h-[120px] flex-col justify-between rounded-[12px] border p-4 text-left ${
                     selected
-                      ? 'border-[#D4A72C] bg-[#1B2D4A]'
-                      : 'border-[#243857] bg-[#0B1220]/70 hover:border-[#8FA3BF]/60'
+                      ? 'border-[var(--accent-amber)] bg-[var(--bg-elevated)]'
+                      : 'hover-border border-[var(--border-subtle)] bg-[var(--bg-inset)]'
                   }`}
                 >
                   <div>
-                    <div className="mb-1 flex items-center justify-between gap-2">
-                      <span className="mono-label inline-flex items-center gap-1 text-xs text-[#D4A72C]">
-                        <GitBranch className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <div className="mb-1.5 flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--accent-amber)]">
+                        <GitBranch size={14} weight="regular" aria-hidden="true" />
                         {preset.repoName}
                       </span>
-                      <span className="mono-label shrink-0 text-xs text-[#8FA3BF]">
+                      <span className="whitespace-nowrap text-xs tabular-nums text-[var(--ink-muted)]">
                         {preset.commitsCount} commits
                       </span>
                     </div>
-                    <p className="text-sm font-semibold leading-snug text-[#E8EEF8]">
+                    <p className="text-sm font-semibold leading-snug text-[var(--ink-primary)]">
                       {preset.title}
                     </p>
                   </div>
-                  <div className="mt-2 flex items-center justify-between border-t border-[#243857] pt-2 text-xs text-[#8FA3BF]">
-                    <span>{preset.filesCount} files</span>
-                    <span>{preset.culpritCount} hidden culprits</span>
+                  <div className="mt-3 flex items-center justify-between whitespace-nowrap border-t border-[var(--border-subtle)] pt-2.5 text-xs text-[var(--ink-muted)]">
+                    <span className="tabular-nums">{preset.filesCount} files</span>
+                    <span className="tabular-nums">{preset.culpritCount} planted culprits</span>
                   </div>
                 </button>
               );
@@ -155,12 +175,12 @@ export function TargetDeck({
           </div>
 
           {activePreset && (
-            <div className="flex flex-col gap-3 rounded-[6px] border border-[#243857] bg-[#0B1220] p-3.5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="surface-inset flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
               <div className="min-w-0 flex-1">
-                <div className="mono-label mb-1 text-xs text-[#8FA3BF]">
-                  Failing Stack Trace Signal
+                <div className="mb-1 text-xs font-medium text-[var(--ink-muted)]">
+                  Failing stack trace signal
                 </div>
-                <pre className="overflow-x-auto whitespace-pre-wrap font-mono text-xs leading-relaxed text-[#F87171]">
+                <pre className="overflow-x-auto whitespace-pre-wrap font-mono text-xs leading-relaxed text-[var(--signal-red)]">
                   {activePreset.stackTrace}
                 </pre>
               </div>
@@ -168,29 +188,34 @@ export function TargetDeck({
                 type="button"
                 disabled={isRunning}
                 onClick={onRunTrace}
-                className="mono-label inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-[6px] bg-[#D4A72C] px-5 text-xs font-bold text-[#0B1220] transition-transform hover:bg-[#e1b53b] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn-tactile btn-primary inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                {isRunning ? `Tracing (${elapsedSec}s)...` : 'Trace Causal Chain'}
+                <Play size={16} weight="fill" aria-hidden="true" />
+                {isRunning ? `Tracing (${elapsedSec}s)...` : 'Trace causal chain'}
               </button>
             </div>
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           <div className="space-y-3 lg:col-span-5">
             <label className="block">
-              <span className="mono-label mb-1.5 block text-xs text-[#8FA3BF]">
-                Public GitHub Repository
+              <span className="mb-1.5 block text-xs font-medium text-[var(--ink-secondary)]">
+                Public GitHub repository
               </span>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-[#8FA3BF]" />
+                <MagnifyingGlass
+                  size={16}
+                  weight="regular"
+                  className="pointer-events-none absolute left-3 top-3.5 text-[var(--ink-muted)]"
+                  aria-hidden="true"
+                />
                 <input
                   type="text"
                   value={githubRepo}
                   onChange={(e) => onChangeGithubRepo(e.target.value)}
                   placeholder="vercel/swr or https://github.com/owner/repo"
-                  className="min-h-[44px] w-full rounded-[6px] border border-[#243857] bg-[#0B1220] pl-9 pr-3 font-mono text-xs text-[#E8EEF8] placeholder:text-[#8FA3BF] focus:border-[#D4A72C] focus:outline-none"
+                  className="min-h-[44px] w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] pl-9 pr-3 font-mono text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-amber)] focus:outline-none"
                 />
               </div>
             </label>
@@ -200,9 +225,9 @@ export function TargetDeck({
                   key={sample}
                   type="button"
                   onClick={() => onChangeGithubRepo(sample)}
-                  className="mono-label min-h-[44px] rounded border border-[#243857] bg-[#0B1220] px-3 text-xs text-[#8FA3BF] hover:border-[#D4A72C] hover:text-[#E8EEF8]"
+                  className="btn-tactile hover-amber min-h-[44px] rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 text-xs text-[var(--ink-secondary)]"
                 >
-                  Fill: {sample}
+                  Use <span className="font-mono">{sample}</span>
                 </button>
               ))}
             </div>
@@ -210,15 +235,15 @@ export function TargetDeck({
 
           <div className="flex flex-col justify-between gap-3 lg:col-span-7">
             <label className="block">
-              <span className="mono-label mb-1.5 block text-xs text-[#8FA3BF]">
-                Failing Stack Trace or Issue Symptom
+              <span className="mb-1.5 block text-xs font-medium text-[var(--ink-secondary)]">
+                Failing stack trace or issue symptom
               </span>
               <textarea
                 rows={3}
                 value={customStackTrace}
                 onChange={(e) => onChangeCustomStackTrace(e.target.value)}
                 placeholder="TypeError: Cannot read properties of undefined... or describe the regression symptom"
-                className="w-full rounded-[6px] border border-[#243857] bg-[#0B1220] p-3 font-mono text-xs text-[#E8EEF8] placeholder:text-[#8FA3BF] focus:border-[#D4A72C] focus:outline-none"
+                className="w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3 font-mono text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-amber)] focus:outline-none"
               />
             </label>
             <div className="flex justify-end">
@@ -226,10 +251,10 @@ export function TargetDeck({
                 type="button"
                 disabled={isRunning}
                 onClick={onRunTrace}
-                className="mono-label inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[6px] bg-[#D4A72C] px-5 text-xs font-bold text-[#0B1220] transition-transform hover:bg-[#e1b53b] active:scale-[0.98] disabled:opacity-60 sm:w-auto"
+                className="btn-tactile btn-primary inline-flex min-h-[48px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-[10px] px-5 text-sm font-semibold disabled:opacity-60 sm:w-auto"
               >
-                <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                {isRunning ? `Ingesting & Tracing (${elapsedSec}s)...` : 'Ingest & Trace Repo'}
+                <Play size={16} weight="fill" aria-hidden="true" />
+                {isRunning ? `Ingesting (${elapsedSec}s)...` : 'Ingest and trace'}
               </button>
             </div>
           </div>

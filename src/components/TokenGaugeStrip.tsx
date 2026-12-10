@@ -13,9 +13,9 @@ export function TokenGaugeStrip({ result }: TokenGaugeStripProps) {
   const dashOffset = circumference - (pct / 100) * circumference;
 
   return (
-    <section className="bezel-panel p-4 sm:p-5" aria-label="SubQ Savant 4M telemetry">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-center">
-        <div className="flex items-center gap-4 md:col-span-4">
+    <section className="surface-panel p-5" aria-label="SubQ Savant 4M telemetry">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-12 md:items-center">
+        <div className="flex items-center gap-4 md:col-span-5">
           <div className="relative flex h-24 w-24 shrink-0 items-center justify-center">
             <svg className="h-24 w-24 -rotate-90" viewBox="0 0 88 88" aria-hidden="true">
               <circle
@@ -23,7 +23,7 @@ export function TokenGaugeStrip({ result }: TokenGaugeStripProps) {
                 cy="44"
                 r="36"
                 fill="none"
-                stroke="#243857"
+                stroke="rgba(148, 174, 214, 0.16)"
                 strokeWidth="6"
               />
               <circle
@@ -31,75 +31,75 @@ export function TokenGaugeStrip({ result }: TokenGaugeStripProps) {
                 cy="44"
                 r="36"
                 fill="none"
-                stroke="#D4A72C"
+                stroke="#e2b441"
                 strokeWidth="6"
                 strokeLinecap="round"
                 strokeDasharray={circumference}
                 strokeDashoffset={dashOffset}
-                style={{ transition: 'stroke-dashoffset 450ms ease-out' }}
+                style={{ transition: 'stroke-dashoffset 450ms var(--ease-out-expo)' }}
               />
             </svg>
-            <div className="absolute text-center">
-              <div className="font-mono text-xs font-bold text-[#E8EEF8]">
-                {(packedStats.estimatedTokens / 1000).toFixed(1)}K
+            <div className="absolute text-center tabular-nums">
+              <div className="text-xs font-bold text-[var(--ink-primary)]">
+                <span className="font-mono">{(packedStats.estimatedTokens / 1000).toFixed(1)}</span>K
               </div>
-              <div className="mono-label text-xs text-[#8FA3BF]">/ 3.5M</div>
+              <div className="font-mono text-xs text-[var(--ink-muted)]">/ 3.5M</div>
             </div>
+          </div>
+
+          <div className="min-w-0">
+            <span
+              className={`inline-block rounded-[6px] px-2.5 py-0.5 text-xs font-medium ${
+                mode === 'live-subq' ? 'badge-green' : 'badge-amber'
+              }`}
+            >
+              {mode === 'live-subq' ? 'Live SubQ API' : 'Cached Replay'}
+            </span>
+            <div className="mt-1.5 text-base font-semibold text-[var(--ink-primary)]">
+              {result.repoName}
+            </div>
+            <div className="text-xs tabular-nums text-[var(--ink-muted)]">
+              {packedStats.includedFilesCount} files, {packedStats.includedCommitsCount}/
+              {packedStats.totalCommitsCount} commits in 1 request
+            </div>
+          </div>
+        </div>
+
+        <dl className="grid grid-cols-2 gap-4 border-t border-[var(--border-subtle)] pt-4 sm:grid-cols-4 md:col-span-7 md:border-l md:border-t-0 md:pl-6 md:pt-0">
+          <div>
+            <dt className="text-xs text-[var(--ink-muted)]">Savant input</dt>
+            <dd className="mt-1 font-mono text-lg font-bold tabular-nums text-[var(--ink-primary)]">
+              {usage.inputTokens > 0 ? usage.inputTokens.toLocaleString() : 'Replay'}
+            </dd>
+            <dd className="text-xs text-[var(--ink-muted)]">tokens ingested</dd>
           </div>
 
           <div>
-            <div className="mb-1 flex items-center gap-2">
-              <span
-                className={`mono-label rounded px-2 py-0.5 text-xs font-semibold ${
-                  mode === 'live-subq'
-                    ? 'border border-[#4ADE80]/40 bg-[#4ADE80]/15 text-[#4ADE80]'
-                    : 'border border-[#D4A72C]/40 bg-[#D4A72C]/15 text-[#D4A72C]'
-                }`}
-              >
-                {mode === 'live-subq' ? 'LIVE SUBQ API' : 'CACHED REPLAY'}
-              </span>
-            </div>
-            <div className="text-sm font-semibold text-[#E8EEF8]">{result.repoName}</div>
-            <div className="font-mono text-xs text-[#8FA3BF]">
-              {packedStats.includedFilesCount} files + {packedStats.includedCommitsCount}/
-              {packedStats.totalCommitsCount} commits in 1 shot
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:col-span-8">
-          <div className="rounded-[6px] border border-[#243857] bg-[#0B1220] p-3">
-            <div className="mono-label text-xs text-[#8FA3BF]">Savant Input</div>
-            <div className="mt-1 font-mono text-base font-bold text-[#E8EEF8]">
-              {usage.inputTokens > 0 ? usage.inputTokens.toLocaleString() : 'Replay'}
-            </div>
-            <div className="text-xs text-[#8FA3BF]">tokens ingested</div>
-          </div>
-
-          <div className="rounded-[6px] border border-[#243857] bg-[#0B1220] p-3">
-            <div className="mono-label text-xs text-[#8FA3BF]">Cached Hit</div>
-            <div className="mt-1 font-mono text-base font-bold text-[#4ADE80]">
+            <dt className="text-xs text-[var(--ink-muted)]">Cached hit</dt>
+            <dd className="mt-1 font-mono text-lg font-bold tabular-nums text-[var(--signal-green)]">
               {usage.cachedTokens.toLocaleString()}
-            </div>
-            <div className="text-xs text-[#8FA3BF]">@ $0.01 / 1M</div>
+            </dd>
+            <dd className="text-xs text-[var(--ink-muted)]">$0.01 / 1M</dd>
           </div>
 
-          <div className="rounded-[6px] border border-[#243857] bg-[#0B1220] p-3">
-            <div className="mono-label text-xs text-[#8FA3BF]">Reasoning</div>
-            <div className="mt-1 font-mono text-base font-bold text-[#D4A72C]">
+          <div>
+            <dt className="text-xs text-[var(--ink-muted)]">Reasoning</dt>
+            <dd className="mt-1 font-mono text-lg font-bold tabular-nums text-[var(--accent-amber)]">
               {usage.reasoningTokens.toLocaleString()}
-            </div>
-            <div className="text-xs text-[#8FA3BF]">tokens thought</div>
+            </dd>
+            <dd className="text-xs text-[var(--ink-muted)]">tokens thought</dd>
           </div>
 
-          <div className="rounded-[6px] border border-[#243857] bg-[#0B1220] p-3">
-            <div className="mono-label text-xs text-[#8FA3BF]">Run Cost / Time</div>
-            <div className="mt-1 font-mono text-base font-bold text-[#E8EEF8]">
+          <div>
+            <dt className="text-xs text-[var(--ink-muted)]">Cost & time</dt>
+            <dd className="mt-1 font-mono text-lg font-bold tabular-nums text-[var(--ink-primary)]">
               ${usage.estimatedCostUsd.toFixed(4)}
-            </div>
-            <div className="text-xs text-[#8FA3BF]">{(usage.latencyMs / 1000).toFixed(2)}s</div>
+            </dd>
+            <dd className="text-xs tabular-nums text-[var(--ink-muted)]">
+              {(usage.latencyMs / 1000).toFixed(2)}s
+            </dd>
           </div>
-        </div>
+        </dl>
       </div>
     </section>
   );
