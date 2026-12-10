@@ -252,5 +252,23 @@ describe('Next.js Live-Only API Contracts & Guards (ECC TDD)', () => {
     if (!parsedJsonErr.ok) {
       expect(parsedJsonErr.error).toBe('Upstream timeout');
     }
+
+    process.env.SUBQ_API_KEY = 'sk-test-live-contract';
+    const oversizedTrace = await postTrace(
+      makeJsonReq('http://localhost/api/trace', {
+        mode: 'github',
+        githubRepo: 'vercel/swr',
+        stackTrace: 'X'.repeat(32_005),
+      }),
+    );
+    expect(oversizedTrace.status).toBe(400);
+
+    const invalidFollowId = await postFollowUp(
+      makeJsonReq('http://localhost/api/followup', {
+        previousResponseId: 'bad id with spaces;drop',
+        question: 'Explain why?',
+      }),
+    );
+    expect(invalidFollowId.status).toBe(400);
   });
 });

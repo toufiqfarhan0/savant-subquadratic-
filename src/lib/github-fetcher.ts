@@ -286,10 +286,13 @@ export async function fetchPublicGitHubIncident(
       },
     };
   } catch (err) {
+    const isTimeout = err instanceof Error && err.name === 'TimeoutError';
     return {
       ok: false,
       code: 'API_ERROR',
-      error: `GitHub fetch failed: ${err instanceof Error ? err.message : String(err)}`,
+      error: isTimeout
+        ? 'GitHub repository fetch timed out.'
+        : 'Network error fetching public GitHub repository.',
     };
   }
 }

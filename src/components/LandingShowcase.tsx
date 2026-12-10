@@ -271,13 +271,13 @@ export function LandingShowcase({ specs, subqOnline }: LandingShowcaseProps) {
     };
   }, []);
 
-  const primaryFirstCommit = primary.commitsPreview[0];
-  const primaryLastCommit = primary.commitsPreview[primary.commitsPreview.length - 1];
+  const primaryTriggerCommit = primary.commitsPreview[0];
+  const primaryOriginCommit = primary.commitsPreview[primary.commitsPreview.length - 1];
   const heroSignalLine =
     primary.stackTrace.split('\n')[0]?.split(':')[0] ?? 'ConnectionAcquireTimeout';
   const heroReplyText = primaryChain?.[primaryChain.length - 1]
     ? `${primaryChain[primaryChain.length - 1]!.file} · ${primaryChain[primaryChain.length - 1]!.sha}`
-    : `${primaryLastCommit?.sha ?? 'a4f8c1d'} links back to ${primaryFirstCommit?.sha ?? '7c12d9e'}`;
+    : `${primaryTriggerCommit?.sha ?? 'f30d98a'} links back to ${primaryOriginCommit?.sha ?? '9a41c02'}`;
 
   const activePreview = specs[selectedPreviewIdx] ?? primary;
   const activeLive = activePreview.liveResult;
@@ -288,8 +288,8 @@ export function LandingShowcase({ specs, subqOnline }: LandingShowcaseProps) {
     activePreview.ragBaseline.missedCulpritShas.length;
   const shortLabel = PREVIEW_LABELS[activePreview.id] ?? activePreview.repoName;
   const briefCode = String(42 + selectedPreviewIdx).padStart(4, '0');
-  const firstPreviewCommit = activePreview.commitsPreview[0];
-  const lastPreviewCommit =
+  const triggerPreviewCommit = activePreview.commitsPreview[0];
+  const originPreviewCommit =
     activePreview.commitsPreview[activePreview.commitsPreview.length - 1];
 
   return (
@@ -506,11 +506,11 @@ export function LandingShowcase({ specs, subqOnline }: LandingShowcaseProps) {
                       </li>
                       <li data-at="1">
                         <span>Trigger diff isolated</span>
-                        <span className="fig">{primaryLastCommit?.sha ?? 'a4f8c1d'}</span>
+                        <span className="fig">{primaryTriggerCommit?.sha ?? 'f30d98a'}</span>
                       </li>
                       <li data-at="2">
                         <span>Causal interaction linked</span>
-                        <span className="fig">{primaryFirstCommit?.sha ?? '7c12d9e'}</span>
+                        <span className="fig">{primaryOriginCommit?.sha ?? '9a41c02'}</span>
                       </li>
                       <li data-at="3">
                         <span>Minimal fix ready to patch</span>
@@ -714,10 +714,10 @@ export function LandingShowcase({ specs, subqOnline }: LandingShowcaseProps) {
                     </span>
 
                     <span className="coral-bill__lines">
-                      <span>{firstPreviewCommit?.title ?? 'Earlier setup commit'}</span>
-                      <span className="fig">{firstPreviewCommit?.sha ?? '7c12d9e'}</span>
-                      <span>{lastPreviewCommit?.title ?? 'Crash trigger commit'}</span>
-                      <span className="fig">{lastPreviewCommit?.sha ?? 'a4f8c1d'}</span>
+                      <span>{originPreviewCommit?.title ?? 'Earlier setup commit'}</span>
+                      <span className="fig">{originPreviewCommit?.sha ?? '9a41c02'}</span>
+                      <span>{triggerPreviewCommit?.title ?? 'Crash trigger commit'}</span>
+                      <span className="fig">{triggerPreviewCommit?.sha ?? 'f30d98a'}</span>
                       <span>Files in context</span>
                       <span className="fig">{activePreview.filesCount}</span>
                       <span className="coral-bill__total">BM25 recall</span>

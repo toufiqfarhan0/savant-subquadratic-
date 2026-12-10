@@ -66,17 +66,23 @@ export async function POST(req: NextRequest) {
 
   if (sourceMode === 'preset') {
     const requestedId = typeof body.presetId === 'string' ? body.presetId.trim() : '';
-    if (!requestedId) {
-      return NextResponse.json({ error: 'presetId is required in preset mode.' }, { status: 400 });
+    if (!requestedId || requestedId.length > 128) {
+      return NextResponse.json({ error: 'Valid presetId is required in preset mode.' }, { status: 400 });
     }
     presetId = requestedId;
     incident = getPresetById(requestedId);
     if (!incident) {
-      return NextResponse.json({ error: `Unknown presetId: ${requestedId}` }, { status: 404 });
+      return NextResponse.json({ error: 'Unknown benchmark preset requested.' }, { status: 404 });
     }
   } else {
-    const githubRepo = typeof body.githubRepo === 'string' ? body.githubRepo : '';
+    const githubRepo = typeof body.githubRepo === 'string' ? body.githubRepo.trim() : '';
     const stackTrace = typeof body.stackTrace === 'string' ? body.stackTrace : '';
+    if (githubRepo.length === 0 || githubRepo.length > 200) {
+      return NextResponse.json({ error: 'githubRepo must be 1 to 200 characters.' }, { status: 400 });
+    }
+    if (stackTrace.length > 32_000) {
+      return NextResponse.json({ error: 'stackTrace exceeds 32,000 character limit.' }, { status: 400 });
+    }
     const fetched = await fetchPublicGitHubIncident(githubRepo, stackTrace);
     if (!fetched.ok) {
       const status = fetched.code === 'INVALID_INPUT' ? 400 : 502;

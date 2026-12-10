@@ -331,10 +331,13 @@ export async function analyzeWithSavant(
       },
     };
   } catch (err) {
+    const isTimeout = err instanceof Error && err.name === 'TimeoutError';
     return {
       ok: false,
       code: 'API_ERROR',
-      error: `SubQ Savant request failed: ${err instanceof Error ? err.message : String(err)}`,
+      error: isTimeout
+        ? 'SubQ Savant request timed out before completing analysis.'
+        : 'Network transport error reaching SubQ Savant API.',
     };
   }
 }
@@ -423,10 +426,13 @@ export async function askSavantFollowUp(
       },
     };
   } catch (err) {
+    const isTimeout = err instanceof Error && err.name === 'TimeoutError';
     return {
       ok: false,
       code: 'API_ERROR',
-      error: `Follow-up request failed: ${err instanceof Error ? err.message : String(err)}`,
+      error: isTimeout
+        ? 'SubQ follow-up request timed out.'
+        : 'Network transport error reaching SubQ follow-up API.',
     };
   }
 }

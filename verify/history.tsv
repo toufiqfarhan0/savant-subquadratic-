@@ -13,3 +13,9 @@ ts	id	event	commit	hash	note	result
 2026-12-10T02:14:32Z	waived-src-lib-repo-packer-ts	waive	no-commit		Delegates budget invariants to verified budget-state.mjs and covered by Vitest	waived
 2026-12-10T02:14:33Z	waived-src-lib-rag-baseline-ts	waive	no-commit		Stateless BM25 retrieval covered by planted and control Vitest tests	waived
 2026-12-10T02:14:34Z	waived-src-lib-subq-parsers-ts	waive	no-commit		Stateless response parsers covered by Vitest strict validation tests	waived
+2026-12-10T09:47:28Z	budget-state	run	fd62748	ad98ed4517e4bed9	exit 0, 0.4 s	holds
+2026-12-10T09:48:16Z	budget-state	mutate	fd62748	ad98ed4517e4bed9	killed 42 (1 by a timeout), survived 13, invalid 0. 55 planted. Report in verify/mutation/budget-state.txt	killed 42 of 55
+2026-12-10T09:52:58Z	waived-src-lib-live-run-store-ts	waive	fd62748		In-memory live trace LRU store (MAX_STORED_RUNS=24) verified by Vitest eviction tests and live E2E SSR checks	waived
+2026-12-10T09:53:03Z	waived-src-lib-preset-view-data-ts	waive	fd62748		Pure server-side view presenter aggregating live benchmark specs and BM25 baselines verified by Vitest	waived
+2026-12-10T09:53:07Z	budget-state	run	fd62748	ad98ed4517e4bed9	exit 0, 0.3 s	holds
+2026-12-10T09:53:50Z	budget-state	mutate	fd62748	ad98ed4517e4bed9	killed 43 (1 by a timeout), survived 12, invalid 0. 55 planted. Report in verify/mutation/budget-state.txt	killed 43 of 55

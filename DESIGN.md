@@ -81,10 +81,10 @@ ChronoTrace follows the **Hallmark Coral (`modern-minimal`, `light/grotesk-sans/
 
 ## Layout
 
-1. **Top Navigation Bar:** Warm translucent header with vector emblem, `ChronoTrace` wordmark, concise section anchors (`Workbench`, `Savant vs. RAG`, `Pipeline`), pressed-groove execution switcher (`Live API` | `Cached replay`), and cotton `Export` control.
-2. **Hero Stationery Desk Showcase (`HeroDeskShowcase`):** Two-column asymmetry over `--color-desk` — left editorial headline, one concise value sentence, `.btn--ink` + `.btn--card` CTAs; right interactive layered cotton dossier (`Incident report`, clickable 3-commit causal slips, SVG ink stamp filter verdict `Traced · 3/3`).
-3. **Interactive Forensic Workbench (`#workbench`):** Sticky/structured target intake rail (`Presets (3)` / `Public GitHub`, `Low effort` / `High effort`, index list, crash trace, primary `.btn--ink` runner) paired with telemetry strip, archival SVG commit arc graph, two-player Savant vs. RAG recall comparison, unified diff viewer, and stateful follow-up thread.
-4. **Dark Ink Board Pipeline (`#architecture`):** Three crisp cotton slips resting on `--color-board` detailing SubQ Snap pre-scoring, Savant 4M full-context ingestion, and stateful `previous_response_id` follow-ups.
+1. **Top Navigation Bar:** Warm stationery header (`Navbar`) with `ChronoTrace` wordmark, route links (`Overview`, `Workbench`, `Pipeline`), and cotton `Open workbench` / `Export report` controls.
+2. **Desk Hero & Interactive Showcase (`/`):** Two-column composition over `--color-desk` with sliding glassine window envelope WAAPI choreography, `#deboss` Coral `Traced` stamp, sticky 3-step folio (`#how-it-traces`), 3-stop recessed groove switcher (`#deliverables`), and dark ink board folded-envelope CTA (`#scale`).
+3. **Interactive Forensic Workbench (`/workbench`):** Structured target intake rail (`Benchmarks (3)` / `Public GitHub`, `Low`/`High` reasoning effort, index list, crash trace, live `.btn-ink` runner) paired with telemetry strip, archival SVG commit arc graph, Savant vs. RAG recall comparison, unified diff viewer, and stateful `previous_response_id` follow-up thread.
+4. **Pipeline Comparison Page (`/pipeline`):** Side-by-side SubQ Snap + Savant 4M architecture breakdown, token budget limits, and empirical BM25 recall benchmarks across all 3 incident repositories.
 
 ## Elevation & Depth
 

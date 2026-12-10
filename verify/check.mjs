@@ -18,7 +18,7 @@ const model = {
   actions: [
     {
       name: 'allocateBudgetItem',
-      params: () => [-1, 0, 0.5, 1, 2, 3, 4],
+      params: () => [-1, 0, 0.5, 1, 1.5, 2, 3, 4],
       pre: (s, itemTokens) =>
         s.status === 'open' &&
         Number.isInteger(itemTokens) &&

@@ -1,6 +1,7 @@
 {
   "name": "chronotrace",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "description": "Repository-scale causal incident time-machine powered by SubQ Savant 4M and SubQ Snap",
   "scripts": {

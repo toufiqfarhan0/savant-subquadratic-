@@ -42,6 +42,13 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  if (!/^[A-Za-z0-9_.:-]+$/.test(previousResponseId)) {
+    return NextResponse.json(
+      { error: 'Invalid previousResponseId format.' },
+      { status: 400 },
+    );
+  }
+
   if (!getSubqConfig()) {
     return NextResponse.json(
       { error: 'SUBQ_API_KEY is required for live follow-up queries.' },

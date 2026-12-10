@@ -29,8 +29,10 @@ async function run() {
   const html = await homeRes.text();
   assert.ok(html.includes('Find the commit behind the crash.'), 'SSR HTML should render Coral hero headline');
   assert.ok(html.includes('href="/workbench"'), 'Landing page should link to dedicated /workbench route');
+  assert.ok(html.includes('href="/pipeline"'), 'Landing page should link to /pipeline route');
   assert.ok(html.includes('Skip to main content'), 'SSR HTML should include WCAG skip link');
   assert.ok(!html.includes('animate-pulse'), 'SSR HTML must not contain animate-pulse slop');
+  assert.ok(!html.includes('CACHED REPLAY'), 'SSR HTML must not contain stale CACHED REPLAY copy');
   assert.ok(!html.includes('sk-'), 'SSR HTML must never leak API keys');
 
   const workbenchRes = await fetch(`${BASE_URL}/workbench`);
@@ -38,11 +40,13 @@ async function run() {
   const workbenchHtml = await workbenchRes.text();
   assert.ok(workbenchHtml.includes('Inspect repository'), 'GET /workbench should render workbench rail heading');
   assert.ok(!workbenchHtml.includes('Cached mode'), 'GET /workbench must not expose Cached mode toggle');
+  assert.ok(!workbenchHtml.includes('CACHED REPLAY'), 'GET /workbench must not contain CACHED REPLAY copy');
 
   const pipelineRes = await fetch(`${BASE_URL}/pipeline`);
   assert.equal(pipelineRes.status, 200, 'GET /pipeline should return 200');
   const pipelineHtml = await pipelineRes.text();
   assert.ok(pipelineHtml.includes('Three-stage forensic flow'), 'GET /pipeline should render pipeline stages');
+  assert.ok(pipelineHtml.includes('acme/checkout-relay'), 'GET /pipeline should list curated repositories');
 
   const iconRes = await fetch(`${BASE_URL}/icon.svg`);
   assert.equal(iconRes.status, 200, 'GET /icon.svg should return 200');
@@ -96,7 +100,29 @@ async function run() {
     body: JSON.stringify({ previousResponseId: '', question: '' }),
   });
   assert.equal(badFollowup.status, 400);
-  console.log('PASS  Live-only negative guards (400 demoOnly/replay_*, 404 unknown preset)');
+
+  const badGithub = await fetchJson('/api/trace', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      mode: 'github',
+      githubRepo: 'http://localhost:8080/internal',
+      stackTrace: 'TypeError: cannot read property id of undefined',
+    }),
+  });
+  assert.equal(badGithub.status, 400, 'Invalid non-GitHub URL must be rejected with 400');
+
+  const shortTrace = await fetchJson('/api/trace', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      mode: 'github',
+      githubRepo: 'vercel/swr',
+      stackTrace: 'short',
+    }),
+  });
+  assert.equal(shortTrace.status, 400, 'Too-short stackTrace in github mode must be rejected with 400');
+  console.log('PASS  Live-only negative guards (400 demoOnly/replay_*/invalid github/short trace, 404 unknown preset)');
 
   // 5. Real Live SubQ Snap + Savant trace + live chained follow-up
   const t0 = Date.now();
@@ -112,13 +138,29 @@ async function run() {
   });
   assert.equal(liveTrace.status, 200, `Live SubQ trace failed: ${JSON.stringify(liveTrace.json)}`);
   assert.equal(liveTrace.json.mode, 'live-subq');
+  assert.equal(liveTrace.json.presetId, targetPresetId);
   assert.ok(
     typeof liveTrace.json.responseId === 'string' && !liveTrace.json.responseId.startsWith('replay_'),
     'Expected genuine SubQ live responseId',
   );
   assert.ok(liveTrace.json.usage.inputTokens > 0, 'Expected live inputTokens > 0');
-  assert.ok(liveTrace.json.snapScores.length > 0, 'Expected SubQ Snap scores');
+  assert.ok(liveTrace.json.usage.outputTokens > 0, 'Expected live outputTokens > 0');
+  assert.ok(liveTrace.json.usage.latencyMs > 0, 'Expected live latencyMs > 0');
+  assert.ok(
+    liveTrace.json.packedStats.estimatedTokens <= liveTrace.json.packedStats.maxTokens,
+    'Packed tokens must remain within Savant budget',
+  );
+  assert.ok(
+    liveTrace.json.snapScores.length > 0 &&
+      liveTrace.json.snapScores.every((s) => s.suspicion >= 0 && s.suspicion <= 1),
+    'Expected valid SubQ Snap suspicion scores in [0, 1]',
+  );
   assert.ok(liveTrace.json.analysis.causalChain.length >= 2, 'Expected causal chain nodes');
+  assert.ok(
+    liveTrace.json.analysis.patch.unifiedDiff.length > 0 &&
+      liveTrace.json.analysis.patch.regressionTest.length > 0,
+    'Expected concrete fix patch and regression test',
+  );
   console.log(
     `PASS  LIVE SubQ trace ${targetPresetId} (${((Date.now() - t0) / 1000).toFixed(1)}s, tokens=${liveTrace.json.usage.inputTokens}, cost=$${liveTrace.json.usage.estimatedCostUsd.toFixed(4)})`,
   );
@@ -138,10 +180,26 @@ async function run() {
   );
   assert.equal(liveFollowup.json.mode, 'live-subq');
   assert.equal(liveFollowup.json.previousResponseId, liveTrace.json.responseId);
+  assert.ok(
+    liveFollowup.json.responseId !== liveTrace.json.responseId &&
+      !liveFollowup.json.responseId.startsWith('replay_'),
+    'Expected distinct live follow-up responseId',
+  );
+  assert.ok(liveFollowup.json.usage.inputTokens > 0 && liveFollowup.json.usage.outputTokens > 0);
   assert.ok(liveFollowup.json.answer.length > 20, 'Expected substantive followup answer');
   console.log(
     `PASS  LIVE SubQ follow-up chained via previous_response_id (cachedTokens=${liveFollowup.json.usage.cachedTokens})`,
   );
+
+  // 6. Verify post-trace SSR reflects the newly recorded live run on /pipeline
+  const pipelineAfter = await fetch(`${BASE_URL}/pipeline`);
+  assert.equal(pipelineAfter.status, 200);
+  const pipelineAfterHtml = await pipelineAfter.text();
+  assert.ok(
+    pipelineAfterHtml.includes('linked (') && pipelineAfterHtml.includes('View in workbench'),
+    'Expected live run status persisted in SSR after /api/trace execution',
+  );
+  console.log('PASS  Post-trace SSR reflects recorded live trace metrics');
 
   console.log('ALL LIVE-ONLY E2E CHECKS PASSED');
 }
